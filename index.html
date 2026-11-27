@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6e1d2a">
+<meta name="robots" content="noindex">
+<title>R&amp;R Guest Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine:#6e1d2a; --wine2:#8f2a3a; --blush:#f6e4e4; --cream:#fbf7f3; --ink:#24161a; --mute:#7a6a6d; --line:#eadcd9;
+  --bride:#b8366a; --bride-bg:#fbe3ec; --groom:#2b5876; --groom-bg:#e1ecf4;
+  --ok:#1d7a4b; --ok-bg:#e2f4ea; --warn:#9a5b00; --warn-bg:#fff1d6; --bad:#b3261e; --bad-bg:#fde6e4;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{background:var(--cream)}
+body{background:var(--cream);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--wine2);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 32px}
+.hidden{display:none!important}
+
+/* top bar */
+header{background:var(--wine);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px}
+.hrow{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand{font:700 22px/1 'Cormorant Garamond',serif;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:500 12px/1.3 Inter,sans-serif;opacity:.75;margin-top:3px}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px}
+.seg button{min-height:40px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;color:#fff;opacity:.8}
+.seg button[aria-pressed=true]{background:#fff;color:var(--wine);opacity:1}
+.gear{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.gear svg{width:22px;height:22px}
+
+/* stats */
+.stats{margin:14px 0 12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big b{font:700 34px/1 'Cormorant Garamond',serif;color:var(--wine)}
+.big span{color:var(--mute);font-size:15px}
+.bar{height:8px;border-radius:8px;background:var(--blush);margin:10px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--wine2);border-radius:8px;transition:width .4s}
+.sides{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.pill.Bride{background:var(--bride-bg);color:var(--bride)}
+.pill.Groom{background:var(--groom-bg);color:var(--groom)}
+.pill.none{background:#eee;color:#555}
+
+/* scanner */
+.scanbox{position:relative;border-radius:18px;overflow:hidden;background:#1b1013;aspect-ratio:1/1;max-height:62vh;margin:0 auto}
+#reader{width:100%;height:100%}
+#reader video{object-fit:cover!important;width:100%!important;height:100%!important}
+.scanidle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#f3e5e6;padding:24px}
+.scanidle p{margin:10px 0 18px;opacity:.8;font-size:15px}
+.frame{position:absolute;inset:16%;border:3px solid rgba(255,255,255,.85);border-radius:20px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.18)}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--wine);color:#fff}
+.btn.light{background:#fff;color:var(--wine)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.55}
+
+/* search */
+.search{margin-top:14px;position:relative}
+.search input,.field input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:0 16px;font-size:16px}
+.results{list-style:none;margin:8px 0 0;padding:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.results li button{width:100%;text-align:left;padding:12px 14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);min-height:56px}
+.results li:last-child button{border-bottom:0}
+.results .nm{flex:1;font-weight:600}
+.results .meta{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.done{color:var(--ok);font-size:13px;font-weight:600;white-space:nowrap}
+.row2{display:flex;gap:10px;margin-top:12px}
+.row2 .btn{flex:1}
+
+/* recent */
+h2{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:22px 0 8px}
+.recent{list-style:none;margin:0;padding:0}
+.recent li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.recent li .nm{flex:1}
+.recent .t{color:var(--mute);font-size:13px;white-space:nowrap}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(30,10,15,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:0 0 calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.bar i{transition:none}}
+.status{padding:14px 20px;font-weight:600;font-size:15px;display:flex;gap:10px;align-items:flex-start;border-radius:22px 22px 0 0}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.warn{background:var(--warn-bg);color:var(--warn)}
+.status.bad{background:var(--bad-bg);color:var(--bad)}
+.status svg{flex:none;width:22px;height:22px;margin-top:-1px}
+.sbody{padding:18px 20px 0}
+.gname{font:700 30px/1.1 'Cormorant Garamond',serif;margin:0 0 8px;text-wrap:balance}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.fact{background:var(--cream);border-radius:14px;padding:12px 14px}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact b{font:700 30px/1.1 'Cormorant Garamond',serif;color:var(--wine)}
+.fact b.small{font:600 17px/1.3 Inter,sans-serif;color:var(--ink)}
+.stepper{display:flex;align-items:center;gap:6px;margin-top:4px}
+.stepper button{width:44px;height:44px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:22px;font-weight:600;color:var(--wine)}
+.stepper output{min-width:36px;text-align:center;font:700 28px/1 'Cormorant Garamond',serif;color:var(--wine)}
+.note{font-size:14px;color:var(--mute);margin:0 0 6px}
+.actions{display:flex;flex-direction:column;gap:10px;padding:8px 20px 0}
+.success{text-align:center;padding:28px 20px 6px}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 12px}
+.tick svg{width:34px;height:34px}
+.tableHuge{font:700 64px/1 'Cormorant Garamond',serif;color:var(--wine);margin:8px 0 2px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.choice{display:flex;gap:8px}
+.choice button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:#fff}
+.choice button[aria-pressed=true].Bride{background:var(--bride-bg);border-color:var(--bride);color:var(--bride)}
+.choice button[aria-pressed=true].Groom{background:var(--groom-bg);border-color:var(--groom);color:var(--groom)}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1em}
+
+/* setup */
+.setup{max-width:440px;margin:0 auto;padding:40px 20px}
+.mono{font:700 52px/1 'Cormorant Garamond',serif;color:var(--wine);text-align:center}
+.setup h1{font:700 30px/1.15 'Cormorant Garamond',serif;text-align:center;margin:8px 0 6px}
+.setup p.lead{text-align:center;color:var(--mute);margin:0 0 26px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:40;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.sync{font-size:12px;color:var(--mute);text-align:right;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ============ Setup screen ============ -->
+<section id="setup" class="setup hidden">
+  <div class="mono">R&amp;R</div>
+  <h1>Guest check-in</h1>
+  <p class="lead">Ruby &amp; Rizqi · 12 December 2026</p>
+  <form id="setupForm" novalidate>
+    <div class="field"><label for="pinIn">Event PIN</label><input id="pinIn" inputmode="numeric" autocomplete="off" required></div>
+    <div class="field"><label for="nameIn">Your name</label><input id="nameIn" autocomplete="name" required placeholder="So we know who checked guests in"></div>
+    <p class="err" id="setupErr"></p>
+    <button class="btn primary block" id="setupBtn" type="submit">Start</button>
+  </form>
+</section>
+
+<!-- ============ Main app ============ -->
+<div id="app" class="hidden">
+  <header>
+    <div class="hrow">
+      <div class="brand">Check-in<small id="who"></small></div>
+      <div class="seg" role="group" aria-label="Session">
+        <button id="s12" data-s="12pm">12pm</button>
+        <button id="s2" data-s="2pm">2pm</button>
+      </div>
+      <button class="gear" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="stats" aria-live="polite">
+      <div class="big"><b id="stArr">0</b><span id="stOf">of 0 pax arrived</span></div>
+      <div class="bar"><i id="stBar" style="width:0"></i></div>
+      <div class="sides" id="stSides"></div>
+      <div class="sync" id="sync"></div>
+    </div>
+
+    <div class="scanbox">
+      <div id="reader"></div>
+      <div class="frame hidden" id="frame"></div>
+      <div class="scanidle" id="scanIdle">
+        <div>
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v2M7 15v2h2"/></svg>
+          <p id="scanMsg">Point the camera at the guest's QR code</p>
+          <button class="btn light" id="startCam">Start scanning</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="q" type="search" placeholder="No QR? Search by name" autocomplete="off" aria-label="Search guests by name">
+      <ul class="results hidden" id="results"></ul>
+    </div>
+    <div class="row2"><button class="btn ghost" id="walkBtn">+ Walk-in guest</button></div>
+
+    <h2>Checked in on this phone</h2>
+    <ul class="recent" id="recent"></ul>
+  </main>
+</div>
+
+<div id="scrim" class="scrim hidden"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="lib/html5-qrcode.min.js"></script>
+<script>
+{
+// ====== CONFIG: paste your Apps Script web app URL here ======
+const API_URL = 'https://script.google.com/macros/s/AKfycbzJDN0UR_gTWQFbUmskktnWaF-M5c2FlAVKuE_kI-6vMBGgxKWGKOaFPAT8rsiEkbAf/exec';
+// ===============================================================
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('rr_'+k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('rr_'+k, JSON.stringify(v)); }catch(e){} }
+};
+const ICON = {
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
+};
+
+let pin = store.get('pin', ''), staff = store.get('staff', ''), session = store.get('session', defaultSession());
+let guests = [], byCode = {}, recent = store.get('recent', []);
+let scanner = null, scanning = false, sheetOpen = false, lastScan = {t:'', at:0}, closeTimer = null, busy = false;
+
+function defaultSession(){ // after 1:45pm on the day, default to 2pm
+  const d = new Date(); return (d.getHours()*60 + d.getMinutes()) >= 13*60+45 ? '2pm' : '12pm';
+}
+
+// ---------- API ----------
+async function api(action, extra){
+  if (!/^https:\/\/script\.google\.com\//.test(API_URL)) throw new Error('setup');
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ pin, action }, extra || {})) });
+  if (!res.ok) throw new Error('net');
+  return res.json();
+}
+
+async function refresh(quiet){
+  try{
+    const r = await api('list');
+    if (!r.ok) { if (r.reason === 'pin') return logout('That PIN is not right.'); throw new Error(r.msg || r.reason); }
+    setGuests(r.guests);
+    $('sync').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    return true;
+  }catch(e){
+    if (!quiet) toast(e.message === 'setup' ? 'The app is not connected to the sheet yet (API_URL).' : 'No connection. Retrying…');
+    $('sync').textContent = 'Offline – last list still in use';
+    return false;
+  }
+}
+
+function setGuests(list){
+  guests = list || []; byCode = {};
+  guests.forEach(g => { if (g.code) byCode[g.code.toUpperCase()] = g; });
+  renderStats();
+  if ($('q').value) renderResults();
+}
+
+function upsert(g){
+  if (!g || !g.code) return;
+  const k = g.code.toUpperCase();
+  const i = guests.findIndex(x => (x.code||'').toUpperCase() === k);
+  if (i > -1) guests[i] = g; else guests.push(g);
+  byCode[k] = g; renderStats();
+}
+
+// ---------- Setup ----------
+$('setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = $('pinIn').value.trim(), n = $('nameIn').value.trim();
+  if (!p || !n) { $('setupErr').textContent = 'Please fill in both.'; return; }
+  pin = p; staff = n;
+  $('setupBtn').disabled = true; $('setupBtn').textContent = 'Connecting…'; $('setupErr').textContent = '';
+  try{
+    const r = await api('list');
+    if (!r.ok) { $('setupErr').textContent = r.reason === 'pin' ? 'That PIN is not right.' : 'Sheet error: ' + (r.msg || r.reason); return; }
+    store.set('pin', pin); store.set('staff', staff);
+    setGuests(r.guests); showApp();
+  }catch(err){
+    $('setupErr').textContent = err.message === 'setup' ? 'This page is not connected to the sheet yet. Ask Rizqi to set API_URL.' : 'Could not reach the sheet. Check the internet connection.';
+  }finally{ $('setupBtn').disabled = false; $('setupBtn').textContent = 'Start'; }
+});
+
+function logout(msg){
+  pin = ''; store.set('pin', '');
+  stopCam(); $('app').classList.add('hidden'); $('setup').classList.remove('hidden');
+  $('nameIn').value = staff; $('setupErr').textContent = msg || '';
+}
+
+function showApp(){
+  $('setup').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('who').textContent = 'Signed in as ' + staff;
+  setSession(session); renderRecent();
+}
+
+$('gear').addEventListener('click', () => openSheet(`
+  <div class="sbody">
+    <p class="gname" style="font-size:26px">Settings</p>
+    <p class="note">Signed in as <b>${esc(staff)}</b>. ${guests.length} guests loaded.</p>
+  </div>
+  <div class="actions">
+    <button class="btn ghost block" data-act="reload">Reload guest list</button>
+    <button class="btn ghost block" data-act="logout">Change name / PIN</button>
+    <button class="btn primary block" data-act="close">Done</button>
+  </div>`));
+
+// ---------- Session ----------
+function setSession(s){
+  session = s; store.set('session', s);
+  $('s12').setAttribute('aria-pressed', s === '12pm'); $('s2').setAttribute('aria-pressed', s === '2pm');
+  renderStats(); if ($('q').value) renderResults();
+}
+$('s12').addEventListener('click', () => setSession('12pm'));
+$('s2').addEventListener('click', () => setSession('2pm'));
+
+const arrKey = s => 'a' + s;
+const invitedFor = (g, s) => g.session === s || g.session === 'Both';
+
+function renderStats(){
+  let exp = 0, arr = 0; const side = { Bride:{e:0,a:0}, Groom:{e:0,a:0} };
+  guests.forEach(g => {
+    const a = g[arrKey(session)];
+    const sd = side[g.side];
+    if (invitedFor(g, session) && g.notes !== 'Walk-in') { exp += g.pax; if (sd) sd.e += g.pax; }
+    if (a) { arr += a.pax; if (sd) sd.a += a.pax; }
+  });
+  $('stArr').textContent = arr;
+  $('stOf').textContent = `of ${exp} pax arrived · ${session} session`;
+  $('stBar').style.width = (exp ? Math.min(100, arr / exp * 100) : 0) + '%';
+  $('stSides').innerHTML = ['Bride','Groom'].map(k => `<span class="pill ${k}">Team ${k} ${side[k].a}/${side[k].e}</span>`).join('');
+}
+
+// ---------- Camera ----------
+async function startCam(){
+  if (scanning) return;
+  $('scanMsg').textContent = 'Starting camera…';
+  try{
+    if (!scanner) scanner = new Html5Qrcode('reader', { verbose:false });
+    await scanner.start({ facingMode:'environment' },
+      { fps: 12, qrbox: (w, h) => { const m = Math.floor(Math.min(w, h) * 0.68); return { width:m, height:m }; } },
+      onScan, () => {});
+    scanning = true; $('scanIdle').classList.add('hidden'); $('frame').classList.remove('hidden');
+  }catch(e){
+    $('scanMsg').textContent = 'Camera not available. Allow camera access in your browser settings, or search by name below.';
+    $('startCam').textContent = 'Try again';
+  }
+}
+function stopCam(){
+  if (scanner && scanning) { scanner.stop().catch(()=>{}); }
+  scanning = false; $('scanIdle').classList.remove('hidden'); $('frame').classList.add('hidden');
+}
+function pauseCam(){ try{ if (scanning) scanner.pause(true); }catch(e){} }
+function resumeCam(){ try{ if (scanning) scanner.resume(); }catch(e){} }
+$('startCam').addEventListener('click', startCam);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+
+function parseCode(text){
+  const t = String(text || '').trim();
+  try{ const u = new URL(t); const c = u.searchParams.get('c'); if (c) return c.trim().toUpperCase(); }catch(e){}
+  return t.toUpperCase();
+}
+
+function onScan(text){
+  if (sheetOpen) return;
+  const now = Date.now();
+  if (text === lastScan.t && now - lastScan.at < 4000) return;
+  lastScan = { t:text, at:now };
+  try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+  showGuest(parseCode(text), true);
+}
+
+// ---------- Search ----------
+$('q').addEventListener('input', renderResults);
+function renderResults(){
+  const q = $('q').value.trim().toLowerCase();
+  const ul = $('results');
+  if (q.length < 2) { ul.classList.add('hidden'); ul.innerHTML = ''; return; }
+  const hits = guests.filter(g => (g.name||'').toLowerCase().includes(q) || (g.code||'').toLowerCase() === q)
+    .sort((a, b) => (invitedFor(b, session) - invitedFor(a, session)) || a.name.localeCompare(b.name)).slice(0, 8);
+  ul.innerHTML = hits.length ? hits.map(g => {
+    const a = g[arrKey(session)];
+    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${esc(g.session || 'No session')} · ${g.pax} pax${g.table ? ' · Table ' + esc(g.table) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
+  }).join('') : `<li><div class="empty" style="padding:14px">No guest matches “${esc(q)}”. Use Walk-in if they're not on the list.</div></li>`;
+  ul.classList.remove('hidden');
+}
+$('results').addEventListener('click', e => {
+  const b = e.target.closest('button[data-code]'); if (!b) return;
+  showGuest(b.dataset.code.toUpperCase(), false);
+});
+
+function sidePill(s){ return s === 'Bride' || s === 'Groom' ? `<span class="pill ${s}">Team ${s}</span>` : `<span class="pill none">Side not set</span>`; }
+
+// ---------- Guest sheet ----------
+let current = null, paxNow = 1;
+
+function showGuest(code, fromScan){
+  const g = byCode[code];
+  if (!g) {
+    openSheet(`
+      <div class="status bad">${ICON.bad}<span>${fromScan ? 'This QR code is not on the guest list' : 'Guest not found'}</span></div>
+      <div class="sbody"><p class="note">Code read: <b>${esc(code.slice(0, 40))}</b></p><p class="note">Search their name below the camera instead, or add them as a walk-in.</p></div>
+      <div class="actions"><button class="btn primary block" data-act="close">Close</button></div>`);
+    return;
+  }
+  current = g; paxNow = g.pax;
+  const a = g[arrKey(session)];
+  let status, actions;
+  if (a) {
+    status = `<div class="status bad">${ICON.bad}<span>Already checked in at ${esc(a.t)}${a.by ? ' by ' + esc(a.by) : ''} (${a.pax} pax)</span></div>`;
+    actions = `<button class="btn primary block" data-act="close">Close</button>
+               <button class="btn ghost block" data-act="undo">Undo that check-in</button>`;
+  } else {
+    if (invitedFor(g, session)) status = `<div class="status ok">${ICON.ok}<span>Invited · ${g.session === 'Both' ? 'both sessions' : esc(session) + ' session'}</span></div>`;
+    else if (g.session) status = `<div class="status warn">${ICON.warn}<span>Invited for the ${esc(g.session)} session, not ${esc(session)}</span></div>`;
+    else status = `<div class="status warn">${ICON.warn}<span>No session set for this guest in the sheet</span></div>`;
+    const wrong = g.session && !invitedFor(g, session);
+    actions = `<button class="btn primary block" data-act="checkin">${wrong ? 'Check in anyway' : 'Check in'}</button>
+               <button class="btn ghost block" data-act="close">Cancel</button>`;
+  }
+  openSheet(`${status}
+    <div class="sbody">
+      <p class="gname">${esc(g.name)}</p>
+      ${sidePill(g.side)}
+      <div class="facts">
+        <div class="fact"><span>Table</span><b class="${g.table ? '' : 'small'}">${g.table ? esc(g.table) : 'Not assigned'}</b></div>
+        <div class="fact"><span>${a ? 'Pax arrived' : 'Arriving now'}</span>${a ? `<b>${a.pax}</b>` :
+          `<div class="stepper"><button data-act="minus" aria-label="One fewer">−</button><output id="paxOut">${paxNow}</output><button data-act="plus" aria-label="One more">+</button></div>`}
+          <span>${g.pax} invited</span></div>
+      </div>
+      ${g.notes ? `<p class="note">Note: ${esc(g.notes)}</p>` : ''}
+    </div>
+    <div class="actions">${actions}</div>`);
+}
+
+function openSheet(html){
+  clearTimeout(closeTimer);
+  $('sheet').innerHTML = html; $('scrim').classList.remove('hidden'); sheetOpen = true; pauseCam();
+  const f = $('sheet').querySelector('[data-act=checkin],[data-act=close],input'); f && f.focus({ preventScroll:true });
+}
+function closeSheet(){
+  clearTimeout(closeTimer);
+  $('scrim').classList.add('hidden'); $('sheet').innerHTML = ''; sheetOpen = false; current = null;
+  lastScan.at = Date.now(); resumeCam();
+}
+$('scrim').addEventListener('click', e => { if (e.target === $('scrim') && !busy) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen && !busy) closeSheet(); });
+
+$('sheet').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || busy) return;
+  const act = b.dataset.act;
+  if (act === 'close') return closeSheet();
+  if (act === 'minus' || act === 'plus') { paxNow = Math.max(1, Math.min(20, paxNow + (act === 'plus' ? 1 : -1))); $('paxOut').textContent = paxNow; return; }
+  if (act === 'reload') { closeSheet(); if (await refresh()) toast(`${guests.length} guests loaded`); return; }
+  if (act === 'logout') { closeSheet(); return logout(); }
+  if (act === 'checkin') return doCheckin(b);
+  if (act === 'undo') return doUndo(b, current && current.code);
+  if (act === 'side') { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (act === 'walkin') return doWalkin(b);
+});
+
+async function doCheckin(btn){
+  const g = current; if (!g) return;
+  busy = true; btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await api('checkin', { code:g.code, session, pax:paxNow, by:staff });
+    if (r.ok) { upsert(r.guest); addRecent(r.guest); success(r.guest); }
+    else if (r.reason === 'already') { upsert(r.guest); busy = false; showGuest(g.code.toUpperCase(), false); toast('Someone else just checked this guest in'); }
+    else if (r.reason === 'pin') { busy = false; closeSheet(); logout('That PIN is not right.'); }
+    else throw new Error(r.msg || r.reason);
+  }catch(e){
+    toast('Not saved – no connection. Tap Check in again.'); btn.disabled = false; btn.textContent = 'Check in';
+  }finally{ busy = false; }
+}
+
+async function doUndo(btn, code){
+  if (!code) return;
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Tap again to confirm undo'; return; }
+  busy = true; btn.disabled = true; btn.textContent = 'Undoing…';
+  try{
+    const r = await api('undo', { code, session });
+    if (!r.ok) throw new Error(r.msg || r.reason);
+    upsert(r.guest); recent = recent.filter(x => !(x.code === code && x.session === session)); store.set('recent', recent); renderRecent();
+    busy = false; closeSheet(); toast('Check-in undone');
+  }catch(e){ toast('Could not undo – try again'); btn.disabled = false; btn.textContent = 'Undo that check-in'; }
+  finally{ busy = false; }
+}
+
+function success(g){
+  const a = g[arrKey(session)];
+  $('sheet').innerHTML = `
+    <div class="success">
+      <div class="tick">${ICON.ok}</div>
+      <p class="gname" style="margin-bottom:6px">${esc(g.name)}</p>
+      ${sidePill(g.side)}
+      <p class="note" style="margin-top:18px">Please let them know their table</p>
+      <div class="tableHuge">${g.table ? 'Table ' + esc(g.table) : 'No table set'}</div>
+      <p class="note">${a ? a.pax : g.pax} pax checked in</p>
+    </div>
+    <div class="actions"><button class="btn primary block" data-act="close">Next guest</button></div>`;
+  closeTimer = setTimeout(() => { if (sheetOpen) closeSheet(); }, 6000);
+}
+
+// ---------- Walk-in ----------
+$('walkBtn').addEventListener('click', () => {
+  openSheet(`
+    <div class="sbody">
+      <p class="gname" style="font-size:26px">Walk-in guest</p>
+      <p class="note">For someone not on the list. Check with Kak Nurul or the family first.</p>
+      <div class="field"><label for="wName">Name</label><input id="wName" autocomplete="off"></div>
+      <div class="field"><label>Side</label><div class="choice">
+        <button class="Bride" data-act="side" data-v="Bride" aria-pressed="false">Team Bride</button>
+        <button class="Groom" data-act="side" data-v="Groom" aria-pressed="false">Team Groom</button></div></div>
+      <div class="facts" style="margin-top:0">
+        <div class="fact"><span>Pax</span><div class="stepper"><button data-act="minus" aria-label="One fewer">−</button><output id="paxOut">1</output><button data-act="plus" aria-label="One more">+</button></div></div>
+        <div class="fact"><span><label for="wTable">Table</label></span><input id="wTable" style="width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px" placeholder="Optional"></div>
+      </div>
+      <p class="err" id="wErr"></p>
+    </div>
+    <div class="actions">
+      <button class="btn primary block" data-act="walkin">Add &amp; check in (${esc(session)})</button>
+      <button class="btn ghost block" data-act="close">Cancel</button>
+    </div>`);
+  paxNow = 1; setTimeout(() => $('wName') && $('wName').focus(), 50);
+});
+
+async function doWalkin(btn){
+  const name = $('wName').value.trim();
+  const sideBtn = $('sheet').querySelector('.choice button[aria-pressed=true]');
+  if (!name) { $('wErr').textContent = 'Please enter a name.'; return; }
+  if (!sideBtn) { $('wErr').textContent = 'Please choose Team Bride or Team Groom.'; return; }
+  busy = true; btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await api('walkin', { name, side:sideBtn.dataset.v, pax:paxNow, table:$('wTable').value.trim(), session, by:staff });
+    if (!r.ok) throw new Error(r.msg || r.reason);
+    upsert(r.guest); addRecent(r.guest); success(r.guest);
+  }catch(e){ $('wErr').textContent = 'Not saved – check the connection and try again.'; btn.disabled = false; btn.textContent = 'Add & check in'; }
+  finally{ busy = false; }
+}
+
+// ---------- Recent ----------
+function addRecent(g){
+  const a = g[arrKey(session)];
+  recent.unshift({ code:g.code, name:g.name, session, t: a ? a.t : '', pax: a ? a.pax : g.pax, table:g.table });
+  recent = recent.slice(0, 10); store.set('recent', recent); renderRecent();
+}
+function renderRecent(){
+  const list = recent.filter(x => x.session === session);
+  $('recent').innerHTML = list.length ? list.map(x => `<li><span class="nm">${esc(x.name)}</span><span class="t">${x.table ? 'T' + esc(x.table) + ' · ' : ''}${x.pax} pax · ${esc(x.t)}</span></li>`).join('')
+    : `<li class="empty">Nobody yet for the ${esc(session)} session.</li>`;
+}
+['s12','s2'].forEach(id => $(id).addEventListener('click', renderRecent));
+
+// ---------- Toast ----------
+let toastT;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3200); }
+
+// ---------- Boot ----------
+setInterval(() => { if (pin && !busy && !document.hidden) refresh(true); }, 20000);
+if (pin && staff) { showApp(); refresh(); }
+else { $('setup').classList.remove('hidden'); $('nameIn').value = staff; }
+}
+</script>
+</body>
+</html>

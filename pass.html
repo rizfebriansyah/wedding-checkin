@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7efe9">
+<meta name="robots" content="noindex">
+<title>Ruby &amp; Rizqi · Entry Pass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#6e1d2a;--rose:#a8485a;--gold:#b88a5a;--paper:#fbf5ef;--blush:#f3dcdc;--ink:#3a2025;--mute:#866b6f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{background:var(--paper)}
+body{min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#f6e3e1 0%,var(--paper) 55%) fixed;color:var(--ink);
+  font:18px/1.5 'Cormorant Garamond',Georgia,serif;display:flex;justify-content:center;padding:20px 14px 36px}
+.card{position:relative;width:100%;max-width:430px;background:var(--paper);border:1px solid #e6cfc4;border-radius:200px 200px 20px 20px;
+  padding:42px 26px 30px;text-align:center;box-shadow:0 18px 50px rgba(110,29,42,.12)}
+.card::before{content:"";position:absolute;inset:9px;border:1px solid var(--gold);border-radius:192px 192px 14px 14px;opacity:.55;pointer-events:none}
+.bloom{position:absolute;width:120px;height:120px;pointer-events:none;opacity:.9}
+.bloom.l{left:-26px;top:96px}.bloom.r{right:-26px;bottom:-26px;transform:scale(-1,1) rotate(150deg)}
+.mono{font:600 30px/1 'Cormorant Garamond',serif;color:var(--rose);width:62px;height:62px;border:1px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;margin:0 auto 14px;letter-spacing:-2px}
+.kicker{font:600 13px/1.2 'Cormorant Garamond',serif;letter-spacing:.28em;color:var(--mute);margin:0}
+h1{font:400 50px/1.05 'Great Vibes',cursive;color:var(--wine);margin:8px 0 4px;text-wrap:balance}
+.date{font-weight:600;letter-spacing:.32em;color:var(--wine);font-size:17px;margin:0}
+.rule{display:flex;align-items:center;gap:10px;margin:18px auto;max-width:220px;color:var(--rose)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--gold);opacity:.6}
+.dear{margin:0;color:var(--mute);font-size:17px}
+.guest{font:700 30px/1.15 'Cormorant Garamond',serif;color:var(--ink);margin:2px 0 14px;text-wrap:balance;overflow-wrap:anywhere}
+.qr{background:#fff;border-radius:18px;padding:16px;margin:0 auto;max-width:280px;box-shadow:0 2px 10px rgba(110,29,42,.08);border:1px solid #efe1db}
+.qr svg{display:block;width:100%;height:auto}
+.code{font:600 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--mute);margin:10px 0 0}
+.show{font-size:17px;margin:14px 0 0;color:var(--ink)}
+.tip{font-size:15px;color:var(--mute);margin:2px 0 0}
+.details{display:grid;gap:14px;margin:22px 0 0;text-align:center}
+.details b{display:block;font:600 12px/1.2 'Cormorant Garamond',serif;letter-spacing:.22em;color:var(--rose)}
+.details span{font-size:19px;font-weight:600;color:var(--ink)}
+.details small{display:block;font-size:15px;color:var(--mute)}
+a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font-size:16px;text-underline-offset:3px}
+.sign{font:400 30px/1 'Great Vibes',cursive;color:var(--wine);margin:24px 0 0}
+.bad{padding:80px 10px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <svg class="bloom l" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#8a5a44" stroke-width="1.4" stroke-linecap="round"><path d="M10 110 C40 80 60 60 100 20"/><path d="M45 74 C40 62 44 52 52 46"/><path d="M70 50 C78 46 88 48 94 54"/></g>
+    <g><circle cx="52" cy="44" r="9" fill="#a8485a"/><circle cx="52" cy="44" r="3.5" fill="#e9c27f"/><circle cx="96" cy="56" r="7" fill="#f2d4d6"/><circle cx="96" cy="56" r="2.5" fill="#d8a35a"/><circle cx="100" cy="18" r="6" fill="#7a2232"/><circle cx="30" cy="92" r="5" fill="#f2d4d6"/></g></svg>
+  <svg class="bloom r" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#8a5a44" stroke-width="1.4" stroke-linecap="round"><path d="M10 110 C40 80 60 60 100 20"/><path d="M45 74 C40 62 44 52 52 46"/></g>
+    <g><circle cx="52" cy="44" r="8" fill="#f2d4d6"/><circle cx="52" cy="44" r="3" fill="#d8a35a"/><circle cx="100" cy="18" r="7" fill="#a8485a"/><circle cx="30" cy="92" r="5" fill="#7a2232"/></g></svg>
+
+  <div class="mono">RR</div>
+  <p class="kicker" data-t="kicker">THE WEDDING OF</p>
+  <h1>Ruby &amp; Rizqi</h1>
+  <p class="date">12 · 12 · 2026</p>
+  <div class="rule">♥</div>
+
+  <p class="dear" data-t="dear">Entry pass for</p>
+  <p class="guest" id="guest"></p>
+  <div class="qr" id="qr" role="img"></div>
+  <p class="code" id="code"></p>
+  <p class="show" data-t="show">Please show this QR code at the registration counter.</p>
+  <p class="tip" data-t="tip">Turn up your screen brightness for faster scanning.</p>
+
+  <div class="details">
+    <div><b data-t="when">WHEN</b><span id="when"></span><small id="day"></small></div>
+    <div><b data-t="where">WHERE</b><span>The Acacia @ Geneo</span><small>1 Science Park Drive, #01-07, Singapore 118221</small>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=The%20Acacia%20%40%20Geneo%201%20Science%20Park%20Drive%20Singapore%20118221" target="_blank" rel="noopener" data-t="map">Open in Maps</a></div>
+    <div><b data-t="getting">GETTING THERE</b><small data-t="mrt">Kent Ridge MRT (Circle Line), Exit B, 5-minute walk. Free parking on site.</small></div>
+  </div>
+  <p class="sign" data-t="sign">See you there!</p>
+</main>
+
+<script src="lib/qrcode.js"></script>
+<script>
+{
+  const T = {
+    en: { kicker:'THE WEDDING OF', dear:'Entry pass for', show:'Please show this QR code at the registration counter.',
+      tip:'Turn up your screen brightness for faster scanning.', when:'WHEN', where:'WHERE', getting:'GETTING THERE',
+      mrt:'Kent Ridge MRT (Circle Line), Exit B, 5-minute walk. Free parking on site.', map:'Open in Maps', sign:'See you there!',
+      day:'Saturday, 12 December 2026', times:{'12pm':'12:00 PM – 2:00 PM','2pm':'2:00 PM – 4:00 PM','Both':'12:00 PM – 4:00 PM'},
+      bad:'This pass link looks incomplete. Please contact Ruby & Rizqi for a new one.' },
+    id: { kicker:'PERNIKAHAN', dear:'Tiket masuk untuk', show:'Mohon tunjukkan kode QR ini di meja registrasi.',
+      tip:'Naikkan kecerahan layar agar pemindaian lebih cepat.', when:'WAKTU', where:'TEMPAT', getting:'CARA KE LOKASI',
+      mrt:'MRT Kent Ridge (Circle Line), Exit B, jalan kaki 5 menit. Parkir gratis di lokasi.', map:'Buka di Maps', sign:'Sampai jumpa!',
+      day:'Sabtu, 12 Desember 2026', times:{'12pm':'Pukul 12.00 – 14.00','2pm':'Pukul 14.00 – 16.00','Both':'Pukul 12.00 – 16.00'},
+      bad:'Tautan tiket ini tidak lengkap. Mohon hubungi Ruby & Rizqi.' }
+  };
+  const p = new URLSearchParams(location.search);
+  const L = T[(p.get('l') || '').toLowerCase() === 'id' ? 'id' : 'en'];
+  document.documentElement.lang = L === T.id ? 'id' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = L[el.dataset.t]; });
+
+  const code = (p.get('c') || '').trim().toUpperCase();
+  const name = (p.get('n') || '').trim();
+  const sess = p.get('s') || '';
+
+  if (!code || !/^[A-Z0-9-]{3,20}$/.test(code)) {
+    const card = document.getElementById('card');
+    card.querySelectorAll('.dear,.guest,.qr,.code,.show,.tip,.details,.sign').forEach(el => el.remove());
+    const m = document.createElement('p'); m.className = 'bad'; m.textContent = L.bad; card.appendChild(m);
+  } else {
+    document.getElementById('guest').textContent = name || '—';
+    document.getElementById('code').textContent = code;
+    document.getElementById('when').textContent = L.times[sess] || L.times.Both;
+    document.getElementById('day').textContent = L.day;
+    document.title = (name ? name + ' · ' : '') + 'Ruby & Rizqi';
+    const q = qrcode(0, 'M'); q.addData(code); q.make();
+    const box = document.getElementById('qr');
+    box.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    box.setAttribute('aria-label', 'QR code ' + code);
+  }
+}
+</script>
+</body>
+</html>
