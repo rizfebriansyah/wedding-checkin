@@ -42,24 +42,23 @@ h1{font:400 50px/1.05 'Great Vibes',cursive;color:var(--wine);margin:8px 0 4px;t
 .info .Bride{color:#a8385f}.info .Groom{color:#2b5876}
 .seat{display:inline-block;margin:8px 0 0;padding:6px 14px;border-radius:999px;background:var(--blush);color:var(--wine);font-size:17px;font-weight:600}
 .hidden{display:none!important}
-.done{background:#fff;border:1px solid #cde6d6;border-radius:18px;padding:18px 12px 14px;margin:0 0 20px;animation:pop .4s ease-out}
-@keyframes pop{from{transform:scale(.96);opacity:0}}
-.done .tk{width:54px;height:54px;border-radius:50%;background:#e2f4ea;color:#1d7a4b;display:grid;place-items:center;margin:0 auto 8px}
-.done .tk svg{width:30px;height:30px}
-.done h2{font:700 30px/1.1 'Cormorant Garamond',serif;color:#1d7a4b;margin:0}
-.done .sub{margin:8px 0 0;color:var(--mute);font-size:17px}
-.done .tno{font:700 48px/1.05 'Cormorant Garamond',serif;color:var(--wine);margin:0 0 12px;overflow-wrap:anywhere}
+.planLink{display:inline-flex;align-items:center;gap:6px;margin:0 0 16px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--gold);background:#fff;color:var(--wine);font:600 16px 'Cormorant Garamond',serif;cursor:pointer}
+.planLink svg{width:16px;height:16px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(40,18,24,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.ovBox{background:var(--paper);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:18px;padding:14px 12px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.ovHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.ovHead h2{font:700 24px/1.1 'Cormorant Garamond',serif;color:var(--wine);margin:0;text-align:left}
+.ovHead h2 small{display:block;font-size:17px;color:var(--mute);font-weight:600}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid #e6cfc4;background:#fff;color:var(--wine);font-size:22px;cursor:pointer;flex:none}
 .planWrap{overflow:auto;border-radius:12px;border:1px solid #efe1db;background:#fff;-webkit-overflow-scrolling:touch}
 .plan{position:relative;width:210%}
 .plan.fit{width:100%}
 .plan img{display:block;width:100%;height:auto}
 .ring{position:absolute;width:8%;aspect-ratio:1/1;border:4px solid #d1145a;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 18px rgba(209,20,90,.6);animation:pulse 1.4s ease-in-out infinite;pointer-events:none}
 @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.3)}}
-@media (prefers-reduced-motion:reduce){.ring,.done{animation:none}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
 .hint{font-size:15px;color:var(--mute);margin:10px 4px 0}
 .zbtn{margin-top:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--wine);font:600 15px 'Cormorant Garamond',serif;cursor:pointer}
-.wait{font-size:15px;color:var(--rose);margin:8px 0 0}
-.wait button{background:none;border:0;color:var(--wine);text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
 .details{display:grid;gap:14px;margin:22px 0 0;text-align:center}
 .details b{display:block;font:600 12px/1.2 'Cormorant Garamond',serif;letter-spacing:.22em;color:var(--rose)}
 .details span{font-size:19px;font-weight:600;color:var(--ink)}
@@ -82,15 +81,6 @@ a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font
   <p class="date">12 · 12 · 2026</p>
   <div class="rule">♥</div>
 
-  <section class="done hidden" id="done" aria-live="polite">
-    <div class="tk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h2 id="doneTitle"></h2>
-    <p class="sub" id="doneSub"></p>
-    <p class="tno" id="doneTable"></p>
-    <div class="planWrap" id="planWrap"><div class="plan" id="plan"><img id="planImg" alt="Floor plan of The Acacia @ Geneo"></div></div>
-    <button class="zbtn" id="zoomBtn" type="button"></button>
-    <p class="hint" id="planHint"></p>
-  </section>
 
   <p class="dear" data-t="dear">Entry pass for</p>
   <p class="guest" id="guest"></p>
@@ -98,11 +88,11 @@ a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font
     <div><b data-t="tableLbl">TABLE</b><span id="tbl"></span></div>
     <div id="teamBox"><b data-t="teamLbl">GUEST OF</b><span id="team"></span></div>
   </div>
+  <button class="planLink" id="planLink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-t="planLink">View seating plan</span></button>
   <div class="qr" id="qr" role="img"></div>
   <p class="code" id="code"></p>
   <p class="show" data-t="show">Please show this QR code at the registration counter.</p>
   <p class="tip" data-t="tip">Turn up your screen brightness for faster scanning.</p>
-  <p class="wait hidden" id="wait"></p>
 
   <div class="details">
     <div><b data-t="when">WHEN</b><span id="when"></span><small id="day"></small><p class="seat" id="seat"></p></div>
@@ -112,6 +102,15 @@ a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font
   </div>
   <p class="sign" data-t="sign">See you there!</p>
 </main>
+
+<div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ovBox">
+    <div class="ovHead"><h2 id="ovTitle"></h2><button class="x" id="ovClose" type="button">×</button></div>
+    <div class="planWrap" id="planWrap"><div class="plan" id="plan"><img id="planImg" alt="Seating plan of The Acacia @ Geneo"></div></div>
+    <button class="zbtn" id="zoomBtn" type="button"></button>
+    <p class="hint" id="planHint"></p>
+  </div>
+</div>
 
 <script>
 //---------------------------------------------------------------------
@@ -2425,13 +2424,13 @@ const PLAN_XY = {1:[22.6,15.8],2:[22.6,25.0],3:[22.6,33.4],4:[22.6,41.3],5:[33.6
       tip:'Turn up your screen brightness for faster scanning.', when:'WHEN', where:'WHERE', getting:'GETTING THERE',
       mrt:'Kent Ridge MRT (Circle Line), Exit B, 5-minute walk. Free parking on site.', map:'Open in Maps', sign:'See you there!',
       day:'Saturday, 12 December 2026', tableLbl:'TABLE', teamLbl:'GUEST OF', noTable:'To be confirmed at registration', seatPre:'Please be seated by ', seats:{'12pm':'11:30 AM','2pm':'2:00 PM','Both':'11:30 AM'}, teams:{Bride:'Team Bride',Groom:'Team Groom'}, times:{'12pm':'11:30 AM – 2:00 PM','2pm':'2:00 PM – 4:00 PM','Both':'11:30 AM – 4:00 PM'},
-      doneTitle:"You're checked in!", doneSub:'Welcome! Your table is', tableWord:'Table', planHint:'Your table is circled on the floor plan. The entrance is at the bottom.', planHintNone:'Here is the floor plan. Our team will help you find your table.', waiting:'Your pass will update here once you are checked in.', refresh:'Already checked in? Tap to refresh', zoomOut:'See whole plan', zoomIn:'Zoom in',
+      planLink:'View seating plan', planTitle:'Seating plan', tableWord:'Table', planHint:'Your table is circled. The entrance is at the bottom of the plan.', planHintNone:'Our team at registration will help you find your table.', zoomOut:'See whole plan', zoomIn:'Zoom in', close:'Close',
       bad:'This pass link looks incomplete. Please contact Ruby & Rizqi for a new one.' },
     id: { kicker:'PERNIKAHAN', dear:'Tiket masuk untuk', show:'Mohon tunjukkan kode QR ini di meja registrasi.',
       tip:'Naikkan kecerahan layar agar pemindaian lebih cepat.', when:'WAKTU', where:'TEMPAT', getting:'CARA KE LOKASI',
       mrt:'MRT Kent Ridge (Circle Line), Exit B, jalan kaki 5 menit. Parkir gratis di lokasi.', map:'Buka di Maps', sign:'Sampai jumpa!',
       day:'Sabtu, 12 Desember 2026', tableLbl:'MEJA', teamLbl:'TAMU DARI', noTable:'Akan diinformasikan saat registrasi', seatPre:'Mohon duduk sebelum ', seats:{'12pm':'pukul 11.30','2pm':'pukul 14.00','Both':'pukul 11.30'}, teams:{Bride:'Mempelai Wanita',Groom:'Mempelai Pria'}, times:{'12pm':'Pukul 11.30 – 14.00','2pm':'Pukul 14.00 – 16.00','Both':'Pukul 11.30 – 16.00'},
-      doneTitle:'Anda sudah check-in!', doneSub:'Selamat datang! Meja Anda', tableWord:'Meja', planHint:'Meja Anda dilingkari pada denah. Pintu masuk ada di bagian bawah.', planHintNone:'Berikut denah ruangan. Tim kami akan membantu Anda menemukan meja.', waiting:'Tiket ini akan diperbarui setelah Anda check-in.', refresh:'Sudah check-in? Ketuk untuk memperbarui', zoomOut:'Lihat seluruh denah', zoomIn:'Perbesar',
+      planLink:'Lihat denah tempat duduk', planTitle:'Denah tempat duduk', tableWord:'Meja', planHint:'Meja Anda dilingkari. Pintu masuk ada di bagian bawah denah.', planHintNone:'Tim kami di meja registrasi akan membantu Anda menemukan meja.', zoomOut:'Lihat seluruh denah', zoomIn:'Perbesar', close:'Tutup',
       bad:'Tautan tiket ini tidak lengkap. Mohon hubungi Ruby & Rizqi.' }
   };
   const p = new URLSearchParams(location.search);
@@ -2445,7 +2444,7 @@ const PLAN_XY = {1:[22.6,15.8],2:[22.6,25.0],3:[22.6,33.4],4:[22.6,41.3],5:[33.6
 
   if (!code || !/^[A-Z0-9-]{3,20}$/.test(code)) {
     const card = document.getElementById('card');
-    card.querySelectorAll('.dear,.guest,.info,.qr,.code,.show,.tip,.details,.sign').forEach(el => el.remove());
+    card.querySelectorAll('.dear,.guest,.info,.planLink,.qr,.code,.show,.tip,.details,.sign').forEach(el => el.remove());
     const m = document.createElement('p'); m.className = 'bad'; m.textContent = L.bad; card.appendChild(m);
   } else {
     document.getElementById('guest').textContent = name || '—';
@@ -2465,73 +2464,29 @@ const PLAN_XY = {1:[22.6,15.8],2:[22.6,25.0],3:[22.6,33.4],4:[22.6,41.3],5:[33.6
     const box = document.getElementById('qr');
     box.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
     box.setAttribute('aria-label', 'QR code ' + code);
-    watchCheckin(table);
+    setupPlan(table);
   }
 
-  // ===== Check-in notification + floor plan =====
-  function watchCheckin(linkTable){
-    // ====== CONFIG: paste the same Apps Script URL as in index.html ======
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzJDN0UR_gTWQFbUmskktnWaF-M5c2FlAVKuE_kI-6vMBGgxKWGKOaFPAT8rsiEkbAf/exec';
-    // =====================================================================
-    if (!/^https:\/\/script\.google\.com\//.test(API_URL)) return;
-    const START = Date.UTC(2026, 11, 12, 2, 30), END = Date.UTC(2026, 11, 12, 9, 0); // 10:30am–5pm SGT on the day
-    const test = p.has('test');
-    const live = () => test || (Date.now() >= START && Date.now() <= END);
-    const wait = document.getElementById('wait');
-    let done = false, since = Date.now(), timer = null;
-
-    async function check(){
-      try{
-        const r = await fetch(API_URL + '?a=status&c=' + encodeURIComponent(code));
-        const j = await r.json();
-        if (j.ok && j.in) { showDone(j.table || linkTable); return true; }
-      }catch(e){}
-      return false;
-    }
-    function schedule(){
-      clearTimeout(timer);
-      if (done || document.hidden || !live()) return;
-      if (Date.now() - since > 30 * 60 * 1000) { showRefresh(); return; }
-      wait.textContent = L.waiting; wait.classList.remove('hidden');
-      timer = setTimeout(async () => { if (!(await check())) schedule(); }, 6000);
-    }
-    function showRefresh(){
-      wait.textContent = '';
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = L.refresh;
-      b.addEventListener('click', async () => { since = Date.now(); if (!(await check())) schedule(); });
-      wait.appendChild(b); wait.classList.remove('hidden');
-    }
-    document.addEventListener('visibilitychange', async () => {
-      if (!document.hidden && !done) { since = Date.now(); if (!(await check())) schedule(); }
-    });
-    check().then(ok => { if (!ok) schedule(); });
-
-    function showDone(tbl){
-      if (done) return; done = true; clearTimeout(timer); wait.classList.add('hidden');
-      tbl = String(tbl || '').trim();
-      document.getElementById('doneTitle').textContent = L.doneTitle;
-      document.getElementById('doneSub').textContent = L.doneSub;
-      document.getElementById('doneTable').textContent = tbl ? L.tableWord + ' ' + tbl : L.noTable;
-      if (!tbl) document.getElementById('doneTable').style.fontSize = '24px';
-      const m = tbl.match(/\d+/), pos = m && PLAN_XY[+m[0]];
-      const plan = document.getElementById('plan'), wrap = document.getElementById('planWrap'), img = document.getElementById('planImg');
-      const zoom = document.getElementById('zoomBtn');
-      document.getElementById('planHint').textContent = pos ? L.planHint : L.planHintNone;
-      if (pos) {
-        const ring = document.createElement('span'); ring.className = 'ring';
-        ring.style.left = pos[0] + '%'; ring.style.top = pos[1] + '%'; plan.appendChild(ring);
-      }
-      const centre = () => { if (pos && !plan.classList.contains('fit')) wrap.scrollLeft = plan.offsetWidth * pos[0] / 100 - wrap.clientWidth / 2; };
-      const setZoom = fit => { plan.classList.toggle('fit', fit); zoom.textContent = fit ? L.zoomIn : L.zoomOut; centre(); };
-      zoom.addEventListener('click', () => setZoom(!plan.classList.contains('fit')));
-      img.addEventListener('load', centre);
-      img.src = PLAN_IMG;
-      setZoom(false);
-      document.getElementById('done').classList.remove('hidden');
-      document.title = '✓ ' + document.title;
-      try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch(e){}
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  // ===== Seating plan viewer =====
+  function setupPlan(tbl){
+    const ov = document.getElementById('ov'), plan = document.getElementById('plan'), wrap = document.getElementById('planWrap');
+    const img = document.getElementById('planImg'), zoom = document.getElementById('zoomBtn');
+    const m = String(tbl || '').match(/\d+/), pos = m && PLAN_XY[+m[0]];
+    const h = document.getElementById('ovTitle'); h.textContent = L.planTitle;
+    if (tbl) { const sm = document.createElement('small'); sm.textContent = L.tableWord + ' ' + tbl; h.appendChild(sm); }
+    document.getElementById('ovClose').setAttribute('aria-label', L.close);
+    document.getElementById('planHint').textContent = pos ? L.planHint : L.planHintNone;
+    if (pos) { const r = document.createElement('span'); r.className = 'ring'; r.style.left = pos[0] + '%'; r.style.top = pos[1] + '%'; plan.appendChild(r); }
+    const centre = () => { if (pos && !plan.classList.contains('fit')) wrap.scrollLeft = plan.offsetWidth * pos[0] / 100 - wrap.clientWidth / 2; };
+    const setZoom = fit => { plan.classList.toggle('fit', fit); zoom.textContent = fit ? L.zoomIn : L.zoomOut; centre(); };
+    zoom.addEventListener('click', () => setZoom(!plan.classList.contains('fit')));
+    img.addEventListener('load', centre);
+    const open = () => { if (!img.src) img.src = PLAN_IMG; ov.classList.remove('hidden'); setZoom(!pos); document.getElementById('ovClose').focus(); };
+    const close = () => { ov.classList.add('hidden'); document.getElementById('planLink').focus(); };
+    document.getElementById('planLink').addEventListener('click', open);
+    document.getElementById('ovClose').addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.classList.contains('hidden')) close(); });
   }
 }
 </script>
