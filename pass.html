@@ -45,9 +45,11 @@ h1{font:400 50px/1.05 'Great Vibes',cursive;color:var(--wine);margin:8px 0 4px;t
 .info b{display:block;font:600 12px/1.2 'Cormorant Garamond',serif;letter-spacing:.22em;color:var(--rose)}
 .info span{display:block;font:700 26px/1.15 'Cormorant Garamond',serif;color:var(--wine);overflow-wrap:anywhere}
 .info span.sm{font-size:18px;line-height:1.3;padding-top:4px}
-.info span.two{flex-direction:column;gap:2px;font-size:22px}
-.info span.two span{display:block;font:inherit;color:inherit}
-.info span.two em{font:600 13px 'Cormorant Garamond',serif;letter-spacing:.06em;color:var(--mute);font-style:normal}
+.info span.two{flex-direction:row;align-items:stretch;justify-content:center;width:100%;padding-top:6px}
+.info span.two span.cell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.info span.two em{font:600 11px/1.2 'Cormorant Garamond',serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-style:normal;white-space:nowrap}
+.info span.two strong{font:700 30px/1.05 'Cormorant Garamond',serif;color:var(--wine)}
+.info span.two i{flex:none;width:1px;margin:2px 8px;background:var(--gold);opacity:.55}
 .info .Bride{color:#a8385f}.info .Groom{color:#2b5876}
 .seat{display:inline-block;margin:8px 0 0;padding:6px 14px;border-radius:999px;background:var(--blush);color:var(--wine);font-size:17px;font-weight:600}
 .hidden{display:none!important}
@@ -2487,9 +2489,12 @@ const PLAN_XY = {1:[22.6,15.8],2:[22.6,25.0],3:[22.6,33.4],4:[22.6,41.3],5:[33.6
     const table2 = sess === 'Both' ? (p.get('t2') || '').trim().slice(0, 20) : '';
     if (table && table2 && table2 !== table) {
       tbl.className = 'two';
-      [[L.s1, table], [L.s2, table2]].forEach(([lab, val]) => {
-        const row = document.createElement('span'); const em = document.createElement('em'); em.textContent = lab;
-        row.appendChild(em); row.appendChild(document.createTextNode(' ' + val)); tbl.appendChild(row);
+      [[L.s1, table], [L.s2, table2]].forEach(([lab, val], i) => {
+        if (i) tbl.appendChild(document.createElement('i'));
+        const cell = document.createElement('span'); cell.className = 'cell';
+        const em = document.createElement('em'); em.textContent = lab;
+        const st = document.createElement('strong'); st.textContent = val;
+        cell.appendChild(em); cell.appendChild(st); tbl.appendChild(cell);
       });
     } else if (table) tbl.textContent = table; else { tbl.textContent = L.noTable; tbl.className = 'sm'; }
     const side = p.get('d');
