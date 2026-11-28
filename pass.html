@@ -33,6 +33,10 @@ h1{font:400 50px/1.05 'Great Vibes',cursive;color:var(--wine);margin:8px 0 4px;t
 .code{font:600 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--mute);margin:10px 0 0}
 .show{font-size:17px;margin:14px 0 0;color:var(--ink)}
 .tip{font-size:15px;color:var(--mute);margin:2px 0 0}
+.admits{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 14px;padding:6px 16px;border-radius:999px;background:var(--blush);color:var(--wine);font-weight:700;font-size:18px}
+.whoBtn{display:block;margin:-6px auto 14px;background:none;border:0;color:var(--rose);font:600 16px 'Cormorant Garamond',serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px;min-height:40px}
+.who{list-style:none;margin:-6px 0 16px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.who li{background:#fff;border:1px solid #efe1db;border-radius:999px;padding:4px 12px;font-size:17px;font-weight:600}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}
 .info.one{grid-template-columns:1fr}
 .info div{background:#fff;border:1px solid #efe1db;border-radius:14px;padding:10px 8px;display:flex;flex-direction:column}
@@ -87,6 +91,9 @@ a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font
 
   <p class="dear" data-t="dear">Entry pass for</p>
   <p class="guest" id="guest"></p>
+  <p class="admits hidden" id="admits"></p>
+  <button class="whoBtn hidden" id="whoBtn" type="button" aria-expanded="false" aria-controls="who"></button>
+  <ul class="who hidden" id="who"></ul>
   <div class="info" id="info">
     <div><b data-t="tableLbl">TABLE</b><span id="tbl"></span></div>
     <div id="teamBox"><b data-t="teamLbl">GUEST OF</b><span id="team"></span></div>
@@ -2428,13 +2435,13 @@ const PLAN_XY = {1:[22.6,15.8],2:[22.6,25.0],3:[22.6,33.4],4:[22.6,41.3],5:[33.6
     en: { kicker:'THE WEDDING OF', dear:'Entry pass for', show:'Please show this QR code at the registration counter.',
       tip:'Turn up your screen brightness for faster scanning.', when:'WHEN', where:'WHERE', getting:'GETTING THERE',
       mrt:'Kent Ridge MRT (Circle Line), Exit B, 5-minute walk. Free parking on site.', map:'Open in Maps', sign:'See you there!',
-      day:'Saturday, 12 December 2026', tableLbl:'TABLE', teamLbl:'GUEST OF', noTable:'To be confirmed at registration', seatPre:'Please be seated by ', seats:{'12pm':'11:30 AM','2pm':'2:00 PM','Both':'11:30 AM'}, teams:{Bride:'Team Bride',Groom:'Team Groom'}, times:{'12pm':'11:30 AM – 2:00 PM','2pm':'2:00 PM – 4:00 PM','Both':'11:30 AM – 4:00 PM'},
+      day:'Saturday, 12 December 2026', admits:n => `Admits ${n} pax`, whoShow:"See who's included", whoHide:'Hide names', tableLbl:'TABLE', teamLbl:'GUEST OF', noTable:'To be confirmed at registration', seatPre:'Please be seated by ', seats:{'12pm':'11:30 AM','2pm':'2:00 PM','Both':'11:30 AM'}, teams:{Bride:'Team Bride',Groom:'Team Groom'}, times:{'12pm':'11:30 AM – 2:00 PM','2pm':'2:00 PM – 4:00 PM','Both':'11:30 AM – 4:00 PM'},
       planLink:'View seating plan', planTitle:'Seating plan', tableWord:'Table', planHint:'Your table is circled. The entrance is at the bottom of the plan.', planHintNone:'Our team at registration will help you find your table.', zoomOut:'See whole plan', zoomIn:'Zoom in', close:'Close',
       bad:'This pass link looks incomplete. Please contact Ruby & Rizqi for a new one.' },
     id: { kicker:'PERNIKAHAN', dear:'Tiket masuk untuk', show:'Mohon tunjukkan kode QR ini di meja registrasi.',
       tip:'Naikkan kecerahan layar agar pemindaian lebih cepat.', when:'WAKTU', where:'TEMPAT', getting:'CARA KE LOKASI',
       mrt:'MRT Kent Ridge (Circle Line), Exit B, jalan kaki 5 menit. Parkir gratis di lokasi.', map:'Buka di Maps', sign:'Sampai jumpa!',
-      day:'Sabtu, 12 Desember 2026', tableLbl:'MEJA', teamLbl:'TAMU DARI', noTable:'Akan diinformasikan saat registrasi', seatPre:'Mohon duduk sebelum ', seats:{'12pm':'pukul 11.30','2pm':'pukul 14.00','Both':'pukul 11.30'}, teams:{Bride:'Mempelai Wanita',Groom:'Mempelai Pria'}, times:{'12pm':'Pukul 11.30 – 14.00','2pm':'Pukul 14.00 – 16.00','Both':'Pukul 11.30 – 16.00'},
+      day:'Sabtu, 12 Desember 2026', admits:n => `Untuk ${n} orang`, whoShow:'Lihat nama tamu', whoHide:'Sembunyikan nama', tableLbl:'MEJA', teamLbl:'TAMU DARI', noTable:'Akan diinformasikan saat registrasi', seatPre:'Mohon duduk sebelum ', seats:{'12pm':'pukul 11.30','2pm':'pukul 14.00','Both':'pukul 11.30'}, teams:{Bride:'Mempelai Wanita',Groom:'Mempelai Pria'}, times:{'12pm':'Pukul 11.30 – 14.00','2pm':'Pukul 14.00 – 16.00','Both':'Pukul 11.30 – 16.00'},
       planLink:'Lihat denah tempat duduk', planTitle:'Denah tempat duduk', tableWord:'Meja', planHint:'Meja Anda dilingkari. Pintu masuk ada di bagian bawah denah.', planHintNone:'Tim kami di meja registrasi akan membantu Anda menemukan meja.', zoomOut:'Lihat seluruh denah', zoomIn:'Perbesar', close:'Tutup',
       bad:'Tautan tiket ini tidak lengkap. Mohon hubungi Ruby & Rizqi.' }
   };
@@ -2449,10 +2456,22 @@ const PLAN_XY = {1:[22.6,15.8],2:[22.6,25.0],3:[22.6,33.4],4:[22.6,41.3],5:[33.6
 
   if (!code || !/^[A-Z0-9-]{3,20}$/.test(code)) {
     const card = document.getElementById('card');
-    card.querySelectorAll('.dear,.guest,.info,.planLink,.qr,.code,.show,.tip,.details,.sign').forEach(el => el.remove());
+    card.querySelectorAll('.dear,.guest,.admits,.whoBtn,.who,.info,.planLink,.qr,.code,.show,.tip,.details,.sign').forEach(el => el.remove());
     const m = document.createElement('p'); m.className = 'bad'; m.textContent = L.bad; card.appendChild(m);
   } else {
     document.getElementById('guest').textContent = name || '—';
+    const paxN = parseInt(p.get('p'), 10);
+    if (paxN >= 1 && paxN <= 99) { const ad = document.getElementById('admits'); ad.textContent = L.admits(paxN); ad.classList.remove('hidden'); }
+    const members = (p.get('m') || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 30);
+    if (members.length) {
+      const btn = document.getElementById('whoBtn'), ul = document.getElementById('who');
+      members.forEach(nm => { const li = document.createElement('li'); li.textContent = nm.slice(0, 60); ul.appendChild(li); });
+      btn.textContent = L.whoShow; btn.classList.remove('hidden');
+      btn.addEventListener('click', () => {
+        const open = ul.classList.toggle('hidden') === false;
+        btn.textContent = open ? L.whoHide : L.whoShow; btn.setAttribute('aria-expanded', open);
+      });
+    }
     document.getElementById('code').textContent = code;
     document.getElementById('when').textContent = L.times[sess] || L.times.Both;
     document.getElementById('day').textContent = L.day;
