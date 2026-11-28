@@ -113,6 +113,12 @@ h2{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:22px 0 8px}
 .choice button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:#fff}
 .choice button[aria-pressed=true].Bride{background:var(--bride-bg);border-color:var(--bride);color:var(--bride)}
 .choice button[aria-pressed=true].Groom{background:var(--groom-bg);border-color:var(--groom);color:var(--groom)}
+.party{margin:14px 0 0;background:var(--cream);border-radius:14px;padding:12px 14px}
+.party > span{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.party > span b{color:var(--ink)}
+.party ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.party li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:500}
+.tags{display:inline-block;margin-top:10px;background:var(--blush);color:var(--wine);border-radius:999px;padding:8px 16px;font-weight:700;font-size:16px}
 .err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1em}
 
 /* setup */
@@ -237,7 +243,7 @@ body.wide .hrow,body.wide .tabs{max-width:1200px}
     </div>
 
     <div class="search">
-      <input id="q" type="search" placeholder="No QR? Search by name" autocomplete="off" aria-label="Search guests by name">
+      <input id="q" type="search" placeholder="No QR? Search by name (any family member)" autocomplete="off" aria-label="Search guests by name">
       <ul class="results hidden" id="results"></ul>
     </div>
     <div class="row2"><button class="btn ghost" id="walkBtn">+ Walk-in guest</button></div>
@@ -258,7 +264,7 @@ body.wide .hrow,body.wide .tabs{max-width:1200px}
     </div>
     <section class="panel">
       <div class="ltools">
-        <input id="dq" type="search" placeholder="Search guest name or code" aria-label="Search guests" autocomplete="off">
+        <input id="dq" type="search" placeholder="Search name, family member or code" aria-label="Search guests" autocomplete="off">
         <div class="chips" id="dStatus" role="group" aria-label="Status">
           <button data-v="all" aria-pressed="true">All</button><button data-v="no" aria-pressed="false">Not yet</button><button data-v="in" aria-pressed="false">Arrived</button><button data-v="wk" aria-pressed="false">Walk-ins</button>
         </div>
@@ -400,6 +406,8 @@ $('s12').addEventListener('click', () => setSession('12pm'));
 $('s2').addEventListener('click', () => setSession('2pm'));
 
 const arrKey = s => 'a' + s;
+const memberList = g => String(g.members || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+const memberHit = (g, q) => memberList(g).find(m => m.toLowerCase().includes(q));
 const SL = { '12pm':'Session 1', '2pm':'Session 2', 'Both':'Both sessions' };
 const invitedFor = (g, s) => g.session === s || g.session === 'Both';
 
@@ -463,11 +471,11 @@ function renderResults(){
   const q = $('q').value.trim().toLowerCase();
   const ul = $('results');
   if (q.length < 2) { ul.classList.add('hidden'); ul.innerHTML = ''; return; }
-  const hits = guests.filter(g => (g.name||'').toLowerCase().includes(q) || (g.code||'').toLowerCase() === q)
+  const hits = guests.filter(g => (g.name||'').toLowerCase().includes(q) || (g.code||'').toLowerCase() === q || memberHit(g, q))
     .sort((a, b) => (invitedFor(b, session) - invitedFor(a, session)) || a.name.localeCompare(b.name)).slice(0, 8);
   ul.innerHTML = hits.length ? hits.map(g => {
     const a = g[arrKey(session)];
-    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${esc(SL[g.session] || 'No session')} · ${g.pax} pax${g.table ? ' · Table ' + esc(g.table) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
+    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${!(g.name||'').toLowerCase().includes(q) && memberHit(g, q) ? 'With ' + esc(memberHit(g, q)) + ' · ' : ''}${esc(SL[g.session] || 'No session')} · ${g.pax} pax${g.table ? ' · Table ' + esc(g.table) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
   }).join('') : `<li><div class="empty" style="padding:14px">No guest matches “${esc(q)}”. Use Walk-in if they're not on the list.</div></li>`;
   ul.classList.remove('hidden');
 }
@@ -509,6 +517,7 @@ function showGuest(code, fromScan){
     <div class="sbody">
       <p class="gname">${esc(g.name)}</p>
       ${sidePill(g.side)}
+      ${partyBlock(g)}
       <div class="facts">
         <div class="fact"><span>Table</span><b class="${g.table ? '' : 'small'}">${g.table ? esc(g.table) : 'Not assigned'}</b></div>
         <div class="fact"><span>${a ? 'Pax arrived' : 'Arriving now'}</span>${a ? `<b>${a.pax}</b>` :
@@ -518,6 +527,12 @@ function showGuest(code, fromScan){
       ${g.notes ? `<p class="note">Note: ${esc(g.notes)}</p>` : ''}
     </div>
     <div class="actions">${actions}</div>`);
+}
+
+function partyBlock(g){
+  const m = memberList(g);
+  if (!m.length) return '';
+  return `<div class="party"><span>Invited party · <b>${g.pax} pax</b>${m.length !== g.pax ? ` (${m.length} name${m.length === 1 ? '' : 's'} listed)` : ''}</span><ul>${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 }
 
 function openSheet(html){
@@ -583,6 +598,7 @@ function success(g){
       <p class="note" style="margin-top:18px">Please let them know their table</p>
       <div class="tableHuge">${g.table ? 'Table ' + esc(g.table) : 'No table set'}</div>
       <p class="note">${a ? a.pax : g.pax} pax checked in</p>
+      <span class="tags">Give ${a ? a.pax : g.pax} wrist tag${(a ? a.pax : g.pax) === 1 ? '' : 's'}</span>
     </div>
     <div class="actions"><button class="btn primary block" data-act="close">Next guest</button></div>`;
   closeTimer = setTimeout(() => { if (sheetOpen) closeSheet(); }, 6000);
@@ -725,7 +741,7 @@ function renderDash(){
   // guest list
   const q = dF.q.toLowerCase();
   let list = rows.filter(r =>
-    (!q || r.g.name.toLowerCase().includes(q) || (r.g.code || '').toLowerCase().includes(q)) &&
+    (!q || r.g.name.toLowerCase().includes(q) || (r.g.code || '').toLowerCase().includes(q) || memberHit(r.g, q)) &&
     (dF.side === 'all' || r.g.side === dF.side) &&
     (!dF.table || (String(r.g.table || '').trim() || '—') === dF.table) &&
     (dF.status === 'all' || (dF.status === 'in' && r.a) || (dF.status === 'no' && !r.a) || (dF.status === 'wk' && r.walk)));
@@ -744,7 +760,7 @@ function renderDash(){
       if (r.walk) st += ` <span class="st wk">Walk-in</span>`;
       else if (r.elsewhere) st += ` <span class="st wk">Invited ${SL[g.session] || ''}</span>`;
       const extra = [g.notes && !r.walk ? g.notes : '', g.session === 'Both' ? 'Both sessions' + (r.other ? ` · ${SL[otherS(s)]} ✓ ${r.other.t}` : '') : ''].filter(Boolean).join(' · ');
-      return `<tr data-code="${esc(g.code)}"><td data-l="Guest"><span class="gn">${esc(g.name)}</span><span class="gs">${esc(g.code)}${extra ? ' · ' + esc(extra) : ''}</span></td>
+      return `<tr data-code="${esc(g.code)}"><td data-l="Guest"><span class="gn">${esc(g.name)}</span>${g.members ? `<span class="gs" style="color:var(--ink)">${esc(memberList(g).join(', '))}</span>` : ''}<span class="gs">${esc(g.code)}${extra ? ' · ' + esc(extra) : ''}</span></td>
         <td data-l="Side">${g.side === 'Bride' || g.side === 'Groom' ? `<span class="pill ${g.side}">${g.side}</span>` : '<span class="pill none">Not set</span>'}</td>
         <td data-l="Table">${esc(g.table || '—')}</td>
         <td data-l="Pax" class="num">${a ? a.pax : '–'} / ${g.pax}</td>
