@@ -33,9 +33,9 @@ h1{font:400 50px/1.05 'Great Vibes',cursive;color:var(--wine);margin:8px 0 4px;t
 .code{font:600 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--mute);margin:10px 0 0}
 .show{font-size:17px;margin:14px 0 0;color:var(--ink)}
 .tip{font-size:15px;color:var(--mute);margin:2px 0 0}
-.admits{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 14px;padding:6px 16px;border-radius:999px;background:var(--blush);color:var(--wine);font-weight:700;font-size:18px}
-.whoBtn{display:block;margin:-6px auto 14px;background:none;border:0;color:var(--rose);font:600 16px 'Cormorant Garamond',serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px;min-height:40px}
-.who{list-style:none;margin:-6px 0 16px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.admits{display:flex;width:fit-content;align-items:center;gap:8px;margin:14px auto 0;padding:6px 16px;border-radius:999px;background:var(--blush);color:var(--wine);font-weight:700;font-size:18px}
+.whoBtn{display:block;margin:2px auto 0;background:none;border:0;color:var(--rose);font:600 16px 'Cormorant Garamond',serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px;min-height:40px}
+.who{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .who li{background:#fff;border:1px solid #efe1db;border-radius:999px;padding:4px 12px;font-size:17px;font-weight:600}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}
 .info.one{grid-template-columns:1fr}
@@ -91,9 +91,6 @@ a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font
 
   <p class="dear" data-t="dear">Entry pass for</p>
   <p class="guest" id="guest"></p>
-  <p class="admits hidden" id="admits"></p>
-  <button class="whoBtn hidden" id="whoBtn" type="button" aria-expanded="false" aria-controls="who"></button>
-  <ul class="who hidden" id="who"></ul>
   <div class="info" id="info">
     <div><b data-t="tableLbl">TABLE</b><span id="tbl"></span></div>
     <div id="teamBox"><b data-t="teamLbl">GUEST OF</b><span id="team"></span></div>
@@ -105,6 +102,9 @@ a.map{display:inline-block;margin-top:6px;color:var(--wine);font-weight:600;font
   <p class="code" id="code"></p>
   <p class="show" data-t="show">Please show this QR code at the registration counter.</p>
   <p class="tip" data-t="tip">Turn up your screen brightness for faster scanning.</p>
+    <p class="admits hidden" id="admits"></p>
+  <button class="whoBtn hidden" id="whoBtn" type="button" aria-expanded="false" aria-controls="who"></button>
+  <ul class="who hidden" id="who"></ul>
   <button class="planLink" id="planLink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-t="planLink">View seating plan</span></button>
 
   <div class="details">
