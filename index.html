@@ -315,7 +315,13 @@ async function api(action, extra){
   return res.json();
 }
 
+let loading = false; // skip a refresh if the previous one hasn't come back yet
 async function refresh(quiet){
+  if (loading) return false;
+  loading = true;
+  try { return await doRefresh(quiet); } finally { loading = false; }
+}
+async function doRefresh(quiet){
   try{
     const r = await api('list');
     if (!r.ok) { if (r.reason === 'pin') return logout('That PIN is not right.'); throw new Error(r.msg || r.reason); }
@@ -773,7 +779,9 @@ let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3200); }
 
 // ---------- Boot ----------
-setInterval(() => { if (pin && !busy && !document.hidden) refresh(true); }, 20000);
+const REFRESH_MS = 5000; // auto-refresh every 5 seconds
+setInterval(() => { if (pin && !busy && !document.hidden && !loading) refresh(true); }, REFRESH_MS);
+document.addEventListener('visibilitychange', () => { if (pin && !document.hidden && !loading) refresh(true); });
 if (pin && staff) { showApp(); refresh(); if (location.hash === '#dashboard') setView('dash'); }
 else { $('setup').classList.remove('hidden'); $('nameIn').value = staff; }
 }
