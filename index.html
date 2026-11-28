@@ -14,9 +14,9 @@
   --bride:#b8366a; --bride-bg:#fbe3ec; --groom:#2b5876; --groom-bg:#e1ecf4;
   --ok:#1d7a4b; --ok-bg:#e2f4ea; --warn:#9a5b00; --warn-bg:#fff1d6; --bad:#b3261e; --bad-bg:#fde6e4;
 }
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;font-variant-numeric:lining-nums!important}
 html,body{margin:0}html{background:var(--cream)}
-body{background:var(--cream);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+body{background:var(--cream);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:lining-nums;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--wine2);outline-offset:2px}
@@ -123,6 +123,65 @@ h2{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:22px 0 8px}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:40;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .sync{font-size:12px;color:var(--mute);text-align:right;margin-top:6px}
+.seg button{white-space:nowrap}
+@media (max-width:420px){.seg button{padding:0 10px;font-size:14px}.brand{font-size:20px}}
+
+/* tabs */
+.tabs{max-width:560px;margin:10px auto -14px;display:flex;gap:4px}
+.tabs button{flex:1;min-height:42px;color:#fff;opacity:.75;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{opacity:1;border-bottom-color:#fff}
+body.wide .hrow,body.wide .tabs{max-width:1200px}
+
+/* dashboard */
+.dash{max-width:1200px;margin:0 auto;padding:18px max(16px,3vw) 48px}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dhead h1{font:700 30px/1.1 'Cormorant Garamond',serif;margin:0;color:var(--wine)}
+.dhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi b{display:block;font:700 34px/1.1 'Cormorant Garamond',serif;color:var(--wine);margin-top:2px}
+.kpi b small{font:500 15px Inter,sans-serif;color:var(--mute)}
+.kpi em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
+.kpi .bar{margin:8px 0 0;height:6px}
+.kpi.Bride b{color:var(--bride)}.kpi.Bride .bar i{background:var(--bride)}
+.kpi.Groom b{color:var(--groom)}.kpi.Groom .bar i{background:var(--groom)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-bottom:12px}
+@media (max-width:820px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h3{margin:0 0 12px;font-size:15px}
+.panel h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:18px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .c i{display:block;width:100%;max-width:34px;background:var(--wine2);border-radius:5px 5px 0 0;min-height:2px}
+.chart .c b{font-size:11px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.chart .c span{font-size:10px;color:var(--mute);margin-top:4px;white-space:nowrap;height:13px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.tchip{position:relative;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;text-align:left;background:#fff;min-height:48px}
+.tchip b{display:block;font-size:13px}
+.tchip span{font-size:12px;color:var(--mute)}
+.tchip i{position:absolute;left:0;bottom:0;height:4px;background:var(--wine2)}
+.tchip.full{background:var(--ok-bg);border-color:#bfe0cc}.tchip.full i{background:var(--ok)}
+.tchip.on{border-color:var(--wine);box-shadow:0 0 0 2px var(--wine) inset}
+.ltools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.ltools input{flex:1 1 220px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
+.ltools select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font-size:15px;background:#fff}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;background:#fff;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.lcount{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.lcount button{color:var(--wine);text-decoration:underline;font-size:13px;padding:2px 4px}
+.glist{width:100%;border-collapse:collapse;font-size:14px}
+.glist th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.glist td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.glist tbody tr{cursor:pointer}
+.glist tbody tr:hover{background:var(--cream)}
+.glist .gn{font-weight:600}
+.glist .gs{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.glist .num{text-align:right;white-space:nowrap}
+.st{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.st.in{background:var(--ok-bg);color:var(--ok)}.st.no{background:#f0ebea;color:#6b5d60}.st.wk{background:var(--warn-bg);color:var(--warn)}
+@media(max-width:640px){.glist thead{display:none}.glist tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.glist td{border:0;padding:3px 0;padding-inline-start:7em;text-align:left}.glist td::before{content:attr(data-l);float:left;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px;padding-top:2px}.glist td:empty{display:none}.glist .num{text-align:left}}
 </style>
 </head>
 <body>
@@ -146,14 +205,18 @@ h2{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:22px 0 8px}
     <div class="hrow">
       <div class="brand">Check-in<small id="who"></small></div>
       <div class="seg" role="group" aria-label="Session">
-        <button id="s12" data-s="12pm">12pm</button>
-        <button id="s2" data-s="2pm">2pm</button>
+        <button id="s12" data-s="12pm">Session 1</button>
+        <button id="s2" data-s="2pm">Session 2</button>
       </div>
       <button class="gear" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
+    <nav class="tabs" aria-label="View">
+      <button id="tabScan" aria-pressed="true">Check-in</button>
+      <button id="tabDash" aria-pressed="false">Dashboard</button>
+    </nav>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="scanView">
     <div class="stats" aria-live="polite">
       <div class="big"><b id="stArr">0</b><span id="stOf">of 0 pax arrived</span></div>
       <div class="bar"><i id="stBar" style="width:0"></i></div>
@@ -181,6 +244,34 @@ h2{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:22px 0 8px}
 
     <h2>Checked in on this phone</h2>
     <ul class="recent" id="recent"></ul>
+  </main>
+
+  <main class="dash hidden" id="dashView">
+    <div class="dhead">
+      <div><h1 id="dTitle">Dashboard</h1><p id="dDay"></p></div>
+      <span class="sync" id="dSync"></span>
+    </div>
+    <div class="kpis" id="dKpis"></div>
+    <div class="dgrid">
+      <section class="panel"><h3>Arrivals over time <small>pax per 15 min</small></h3><div class="chart" id="dChart"></div></section>
+      <section class="panel"><h3>Tables <small>arrived / expected pax · tap to filter</small></h3><div class="tgrid" id="dTables"></div></section>
+    </div>
+    <section class="panel">
+      <div class="ltools">
+        <input id="dq" type="search" placeholder="Search guest name or code" aria-label="Search guests" autocomplete="off">
+        <div class="chips" id="dStatus" role="group" aria-label="Status">
+          <button data-v="all" aria-pressed="true">All</button><button data-v="no" aria-pressed="false">Not yet</button><button data-v="in" aria-pressed="false">Arrived</button><button data-v="wk" aria-pressed="false">Walk-ins</button>
+        </div>
+        <div class="chips" id="dSide" role="group" aria-label="Side">
+          <button data-v="all" aria-pressed="true">Both sides</button><button data-v="Bride" aria-pressed="false">Bride</button><button data-v="Groom" aria-pressed="false">Groom</button>
+        </div>
+        <select id="dSort" aria-label="Sort by">
+          <option value="name">Sort: name</option><option value="table">Sort: table</option><option value="time">Sort: latest arrival</option><option value="side">Sort: side</option>
+        </select>
+      </div>
+      <p class="lcount" id="dCount"></p>
+      <table class="glist" id="dList"></table>
+    </section>
   </main>
 </div>
 
@@ -303,6 +394,7 @@ $('s12').addEventListener('click', () => setSession('12pm'));
 $('s2').addEventListener('click', () => setSession('2pm'));
 
 const arrKey = s => 'a' + s;
+const SL = { '12pm':'Session 1', '2pm':'Session 2', 'Both':'Both sessions' };
 const invitedFor = (g, s) => g.session === s || g.session === 'Both';
 
 function renderStats(){
@@ -314,7 +406,8 @@ function renderStats(){
     if (a) { arr += a.pax; if (sd) sd.a += a.pax; }
   });
   $('stArr').textContent = arr;
-  $('stOf').textContent = `of ${exp} pax arrived · ${session} session`;
+  $('stOf').textContent = `of ${exp} pax arrived · ${SL[session]}`;
+  renderDash();
   $('stBar').style.width = (exp ? Math.min(100, arr / exp * 100) : 0) + '%';
   $('stSides').innerHTML = ['Bride','Groom'].map(k => `<span class="pill ${k}">Team ${k} ${side[k].a}/${side[k].e}</span>`).join('');
 }
@@ -368,7 +461,7 @@ function renderResults(){
     .sort((a, b) => (invitedFor(b, session) - invitedFor(a, session)) || a.name.localeCompare(b.name)).slice(0, 8);
   ul.innerHTML = hits.length ? hits.map(g => {
     const a = g[arrKey(session)];
-    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${esc(g.session || 'No session')} · ${g.pax} pax${g.table ? ' · Table ' + esc(g.table) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
+    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${esc(SL[g.session] || 'No session')} · ${g.pax} pax${g.table ? ' · Table ' + esc(g.table) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
   }).join('') : `<li><div class="empty" style="padding:14px">No guest matches “${esc(q)}”. Use Walk-in if they're not on the list.</div></li>`;
   ul.classList.remove('hidden');
 }
@@ -399,8 +492,8 @@ function showGuest(code, fromScan){
     actions = `<button class="btn primary block" data-act="close">Close</button>
                <button class="btn ghost block" data-act="undo">Undo that check-in</button>`;
   } else {
-    if (invitedFor(g, session)) status = `<div class="status ok">${ICON.ok}<span>Invited · ${g.session === 'Both' ? 'both sessions' : esc(session) + ' session'}</span></div>`;
-    else if (g.session) status = `<div class="status warn">${ICON.warn}<span>Invited for the ${esc(g.session)} session, not ${esc(session)}</span></div>`;
+    if (invitedFor(g, session)) status = `<div class="status ok">${ICON.ok}<span>Invited · ${g.session === 'Both' ? 'both sessions' : SL[session]}</span></div>`;
+    else if (g.session) status = `<div class="status warn">${ICON.warn}<span>Invited for ${SL[g.session]}, not ${SL[session]}</span></div>`;
     else status = `<div class="status warn">${ICON.warn}<span>No session set for this guest in the sheet</span></div>`;
     const wrong = g.session && !invitedFor(g, session);
     actions = `<button class="btn primary block" data-act="checkin">${wrong ? 'Check in anyway' : 'Check in'}</button>
@@ -506,7 +599,7 @@ $('walkBtn').addEventListener('click', () => {
       <p class="err" id="wErr"></p>
     </div>
     <div class="actions">
-      <button class="btn primary block" data-act="walkin">Add &amp; check in (${esc(session)})</button>
+      <button class="btn primary block" data-act="walkin">Add &amp; check in (${SL[session]})</button>
       <button class="btn ghost block" data-act="close">Cancel</button>
     </div>`);
   paxNow = 1; setTimeout(() => $('wName') && $('wName').focus(), 50);
@@ -535,9 +628,145 @@ function addRecent(g){
 function renderRecent(){
   const list = recent.filter(x => x.session === session);
   $('recent').innerHTML = list.length ? list.map(x => `<li><span class="nm">${esc(x.name)}</span><span class="t">${x.table ? 'T' + esc(x.table) + ' · ' : ''}${x.pax} pax · ${esc(x.t)}</span></li>`).join('')
-    : `<li class="empty">Nobody yet for the ${esc(session)} session.</li>`;
+    : `<li class="empty">Nobody yet for ${SL[session]}.</li>`;
 }
 ['s12','s2'].forEach(id => $(id).addEventListener('click', renderRecent));
+
+
+// ---------- Dashboard ----------
+let view = 'scan';
+const dF = { q:'', status:'all', side:'all', table:'', sort:'name' };
+const isWalk = g => (g.code || '').toUpperCase().startsWith('W-') || g.notes === 'Walk-in';
+const otherS = s => s === '12pm' ? '2pm' : '12pm';
+const tableKey = t => { const m = String(t || '').match(/\d+/); return m ? +m[0] : 9999; };
+function mins(t){ // "8:59 PM" or "20:59" -> minutes after midnight
+  const m = String(t || '').match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i); if (!m) return null;
+  let h = +m[1] % 12; if (!m[3]) h = +m[1]; else if (m[3].toLowerCase() === 'pm') h += 12;
+  return h * 60 + +m[2];
+}
+const hm = x => { const h = Math.floor(x / 60), m = x % 60; return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? 'am' : 'pm'); };
+
+function setView(v){
+  view = v;
+  $('scanView').classList.toggle('hidden', v !== 'scan'); $('dashView').classList.toggle('hidden', v !== 'dash');
+  $('tabScan').setAttribute('aria-pressed', v === 'scan'); $('tabDash').setAttribute('aria-pressed', v === 'dash');
+  document.body.classList.toggle('wide', v === 'dash');
+  try{ history.replaceState(null, '', v === 'dash' ? '#dashboard' : location.pathname + location.search); }catch(e){}
+  if (v === 'dash') { stopCam(); renderDash(); }
+}
+$('tabScan').addEventListener('click', () => setView('scan'));
+$('tabDash').addEventListener('click', () => setView('dash'));
+window.addEventListener('hashchange', () => { if (pin) setView(location.hash === '#dashboard' ? 'dash' : 'scan'); });
+
+function rowsFor(s){
+  return guests.filter(g => invitedFor(g, s) || g[arrKey(s)]).map(g => ({ g, a: g[arrKey(s)], walk: isWalk(g),
+    elsewhere: !invitedFor(g, s) && !isWalk(g), other: g[arrKey(otherS(s))] }));
+}
+
+function renderDash(){
+  if (view !== 'dash') return;
+  const s = session, rows = rowsFor(s);
+  const side = { Bride:{e:0,a:0}, Groom:{e:0,a:0} };
+  let E = 0, A = 0, pendP = 0, pendN = 0, wkP = 0, wkN = 0, diff = 0, inN = 0;
+  rows.forEach(r => {
+    const sd = side[r.g.side];
+    if (!r.walk && !r.elsewhere) { E += r.g.pax; if (sd) sd.e += r.g.pax; if (!r.a) { pendP += r.g.pax; pendN++; } else diff += r.a.pax - r.g.pax; }
+    if (r.a) { A += r.a.pax; inN++; if (sd) sd.a += r.a.pax; }
+    if (r.walk && r.a) { wkP += r.a.pax; wkN++; }
+  });
+  const day = ['12pm','2pm'].reduce((t, k) => t + guests.reduce((x, g) => x + (g[arrKey(k)] ? g[arrKey(k)].pax : 0), 0), 0);
+  const pct = (a, e) => e ? Math.min(100, Math.round(a / e * 100)) : 0;
+  $('dTitle').textContent = SL[s] + (s === '12pm' ? ' · 11:30am – 2pm' : ' · 2pm – 4pm');
+  $('dDay').textContent = `Whole day so far: ${day} pax arrived across both sessions`;
+  $('dSync').textContent = $('sync').textContent;
+  const kpi = (cls, label, big, sub, bar) => `<div class="kpi ${cls}"><span>${label}</span><b>${big}</b>${sub ? `<em>${sub}</em>` : ''}${bar !== undefined ? `<div class="bar"><i style="width:${bar}%"></i></div>` : ''}</div>`;
+  $('dKpis').innerHTML = [
+    kpi('', 'Arrived', `${A} <small>of ${E} pax</small>`, `${pct(A, E)}% · ${inN} check-ins`, pct(A, E)),
+    kpi('', 'Still to come', `${pendP} <small>pax</small>`, `${pendN} invitation${pendN === 1 ? '' : 's'} not checked in`),
+    kpi('Bride', 'Team Bride', `${side.Bride.a} <small>of ${side.Bride.e}</small>`, '', pct(side.Bride.a, side.Bride.e)),
+    kpi('Groom', 'Team Groom', `${side.Groom.a} <small>of ${side.Groom.e}</small>`, '', pct(side.Groom.a, side.Groom.e)),
+    kpi('', 'Walk-ins', `${wkP} <small>pax</small>`, `${wkN} added at the door`),
+    kpi('', 'Vs. invitation', `${diff > 0 ? '+' : ''}${diff} <small>pax</small>`, diff ? (diff < 0 ? 'fewer than invited, among those checked in' : 'more than invited, among those checked in') : 'checked-in guests match their invite')
+  ].join('');
+
+  // arrivals chart
+  const times = rows.filter(r => r.a).map(r => ({ m: mins(r.a.t), p: r.a.pax })).filter(x => x.m !== null);
+  if (!times.length) $('dChart').innerHTML = `<p class="empty" style="align-self:center;margin:auto">No arrivals yet for ${SL[s]}.</p>`;
+  else {
+    let lo = Math.floor(Math.min(...times.map(x => x.m)) / 15) * 15, hi = Math.floor(Math.max(...times.map(x => x.m)) / 15) * 15;
+    let step = 15; while ((hi - lo) / step + 1 > 16) step *= 2;
+    lo = Math.floor(lo / step) * step;
+    const n = Math.floor((hi - lo) / step) + 1, b = new Array(n).fill(0);
+    times.forEach(x => { b[Math.min(n - 1, Math.floor((x.m - lo) / step))] += x.p; });
+    const mx = Math.max(...b), every = Math.ceil(n / 6);
+    $('dChart').innerHTML = b.map((v, i) => `<div class="c" title="${hm(lo + i * step)}: ${v} pax"><b>${v || ''}</b><i style="height:${mx ? v / mx * 100 : 0}%"></i><span>${i % every === 0 ? hm(lo + i * step) : ''}</span></div>`).join('');
+  }
+
+  // tables
+  const T = {};
+  rows.forEach(r => {
+    const k = String(r.g.table || '').trim() || '—';
+    const t = T[k] || (T[k] = { e:0, a:0 });
+    if (!r.walk && !r.elsewhere) t.e += r.g.pax;
+    if (r.a) t.a += r.a.pax;
+  });
+  const keys = Object.keys(T).sort((x, y) => tableKey(x) - tableKey(y) || x.localeCompare(y));
+  $('dTables').innerHTML = keys.length ? keys.map(k => {
+    const t = T[k], full = t.e && t.a >= t.e;
+    return `<button class="tchip${full ? ' full' : ''}${dF.table === k ? ' on' : ''}" data-table="${esc(k)}"><b>${k === '—' ? 'No table' : 'Table ' + esc(k)}</b><span>${t.a}/${t.e}</span><i style="width:${pct(t.a, t.e || t.a)}%"></i></button>`;
+  }).join('') : '<p class="empty">No tables yet.</p>';
+
+  // guest list
+  const q = dF.q.toLowerCase();
+  let list = rows.filter(r =>
+    (!q || r.g.name.toLowerCase().includes(q) || (r.g.code || '').toLowerCase().includes(q)) &&
+    (dF.side === 'all' || r.g.side === dF.side) &&
+    (!dF.table || (String(r.g.table || '').trim() || '—') === dF.table) &&
+    (dF.status === 'all' || (dF.status === 'in' && r.a) || (dF.status === 'no' && !r.a) || (dF.status === 'wk' && r.walk)));
+  const by = { name: (x, y) => x.g.name.localeCompare(y.g.name),
+    table: (x, y) => tableKey(x.g.table) - tableKey(y.g.table) || x.g.name.localeCompare(y.g.name),
+    time: (x, y) => (mins(y.a && y.a.t) ?? -1) - (mins(x.a && x.a.t) ?? -1) || x.g.name.localeCompare(y.g.name),
+    side: (x, y) => (x.g.side || 'z').localeCompare(y.g.side || 'z') || x.g.name.localeCompare(y.g.name) };
+  list.sort(by[dF.sort] || by.name);
+  const filtered = dF.q || dF.status !== 'all' || dF.side !== 'all' || dF.table;
+  $('dCount').innerHTML = `Showing ${list.length} of ${rows.length} invitations${dF.table ? ` at ${dF.table === '—' ? 'no table' : 'Table ' + esc(dF.table)}` : ''}` +
+    (filtered ? ' <button id="dClear">Clear filters</button>' : '') + ' · tap a guest to check in or undo';
+  $('dList').innerHTML = `<thead><tr><th>Guest</th><th>Side</th><th>Table</th><th class="num">Pax</th><th>Status</th><th>Checked in by</th></tr></thead><tbody>` +
+    (list.length ? list.map(r => {
+      const g = r.g, a = r.a;
+      let st = a ? `<span class="st in">✓ ${esc(a.t)}</span>` : `<span class="st no">Not yet</span>`;
+      if (r.walk) st += ` <span class="st wk">Walk-in</span>`;
+      else if (r.elsewhere) st += ` <span class="st wk">Invited ${SL[g.session] || ''}</span>`;
+      const extra = [g.notes && !r.walk ? g.notes : '', g.session === 'Both' ? 'Both sessions' + (r.other ? ` · ${SL[otherS(s)]} ✓ ${r.other.t}` : '') : ''].filter(Boolean).join(' · ');
+      return `<tr data-code="${esc(g.code)}"><td data-l="Guest"><span class="gn">${esc(g.name)}</span><span class="gs">${esc(g.code)}${extra ? ' · ' + esc(extra) : ''}</span></td>
+        <td data-l="Side">${g.side === 'Bride' || g.side === 'Groom' ? `<span class="pill ${g.side}">${g.side}</span>` : '<span class="pill none">Not set</span>'}</td>
+        <td data-l="Table">${esc(g.table || '—')}</td>
+        <td data-l="Pax" class="num">${a ? a.pax : '–'} / ${g.pax}</td>
+        <td data-l="Status">${st}</td>
+        <td data-l="By">${a ? esc(a.by || '') : ''}</td></tr>`;
+    }).join('') : `<tr><td colspan="6" class="empty" style="padding:16px 8px">No guests match these filters.</td></tr>`) + '</tbody>';
+}
+
+$('dq').addEventListener('input', e => { dF.q = e.target.value.trim(); renderDash(); });
+$('dSort').addEventListener('change', e => { dF.sort = e.target.value; renderDash(); });
+['dStatus','dSide'].forEach(id => $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  dF[id === 'dStatus' ? 'status' : 'side'] = b.dataset.v; renderDash();
+}));
+$('dTables').addEventListener('click', e => {
+  const b = e.target.closest('[data-table]'); if (!b) return;
+  dF.table = dF.table === b.dataset.table ? '' : b.dataset.table; renderDash();
+});
+$('dCount').addEventListener('click', e => {
+  if (e.target.id !== 'dClear') return;
+  Object.assign(dF, { q:'', status:'all', side:'all', table:'' }); $('dq').value = '';
+  ['dStatus','dSide'].forEach(id => $(id).querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0)));
+  renderDash();
+});
+$('dList').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-code]'); if (tr) showGuest(tr.dataset.code.toUpperCase(), false);
+});
 
 // ---------- Toast ----------
 let toastT;
@@ -545,7 +774,7 @@ function toast(m){ const t = $('toast'); t.textContent = m; t.classList.remove('
 
 // ---------- Boot ----------
 setInterval(() => { if (pin && !busy && !document.hidden) refresh(true); }, 20000);
-if (pin && staff) { showApp(); refresh(); }
+if (pin && staff) { showApp(); refresh(); if (location.hash === '#dashboard') setView('dash'); }
 else { $('setup').classList.remove('hidden'); $('nameIn').value = staff; }
 }
 </script>
