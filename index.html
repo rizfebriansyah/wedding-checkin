@@ -406,6 +406,17 @@ $('s12').addEventListener('click', () => setSession('12pm'));
 $('s2').addEventListener('click', () => setSession('2pm'));
 
 const arrKey = s => 'a' + s;
+// Arrival for a session. "Both" guests checked in for Session 1 count as present in Session 2 too
+// (they stay seated through the changeover), unless they were also checked in for Session 2.
+// Table for a session: "Both" guests can sit somewhere else in Session 2 ("Table (Session 2)" column)
+const tableFor = (g, s) => (s === '2pm' && g.session === 'Both' && g.table2) ? g.table2 : (g.table || '');
+const movesTable = g => g.session === 'Both' && g.table2 && g.table2 !== g.table;
+function arrIn(g, s){
+  const a = g[arrKey(s)];
+  if (a) return a;
+  if (s === '2pm' && g.session === 'Both' && g.a12pm) return Object.assign({}, g.a12pm, { carried: true });
+  return null;
+}
 const memberList = g => String(g.members || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
 const memberHit = (g, q) => memberList(g).find(m => m.toLowerCase().includes(q));
 const SL = { '12pm':'Session 1', '2pm':'Session 2', 'Both':'Both sessions' };
@@ -414,7 +425,7 @@ const invitedFor = (g, s) => g.session === s || g.session === 'Both';
 function renderStats(){
   let exp = 0, arr = 0; const side = { Bride:{e:0,a:0}, Groom:{e:0,a:0} };
   guests.forEach(g => {
-    const a = g[arrKey(session)];
+    const a = arrIn(g, session);
     const sd = side[g.side];
     if (invitedFor(g, session) && g.notes !== 'Walk-in') { exp += g.pax; if (sd) sd.e += g.pax; }
     if (a) { arr += a.pax; if (sd) sd.a += a.pax; }
@@ -474,8 +485,8 @@ function renderResults(){
   const hits = guests.filter(g => (g.name||'').toLowerCase().includes(q) || (g.code||'').toLowerCase() === q || memberHit(g, q))
     .sort((a, b) => (invitedFor(b, session) - invitedFor(a, session)) || a.name.localeCompare(b.name)).slice(0, 8);
   ul.innerHTML = hits.length ? hits.map(g => {
-    const a = g[arrKey(session)];
-    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${!(g.name||'').toLowerCase().includes(q) && memberHit(g, q) ? 'With ' + esc(memberHit(g, q)) + ' · ' : ''}${esc(SL[g.session] || 'No session')} · ${g.pax} pax${g.table ? ' · Table ' + esc(g.table) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
+    const a = arrIn(g, session);
+    return `<li><button data-code="${esc(g.code)}"><span class="nm">${esc(g.name)}<span class="meta">${!(g.name||'').toLowerCase().includes(q) && memberHit(g, q) ? 'With ' + esc(memberHit(g, q)) + ' · ' : ''}${esc(SL[g.session] || 'No session')} · ${g.pax} pax${tableFor(g, session) ? ' · Table ' + esc(tableFor(g, session)) : ''}</span></span>${a ? `<span class="done">✓ ${esc(a.t)}</span>` : sidePill(g.side)}</button></li>`;
   }).join('') : `<li><div class="empty" style="padding:14px">No guest matches “${esc(q)}”. Use Walk-in if they're not on the list.</div></li>`;
   ul.classList.remove('hidden');
 }
@@ -499,9 +510,12 @@ function showGuest(code, fromScan){
     return;
   }
   current = g; paxNow = g.pax;
-  const a = g[arrKey(session)];
+  const a = arrIn(g, session);
   let status, actions;
-  if (a) {
+  if (a && a.carried) {
+    status = `<div class="status ok">${ICON.ok}<span>Already here from Session 1 (checked in ${esc(a.t)}${a.by ? ' by ' + esc(a.by) : ''}, ${a.pax} pax). Counts for Session 2 too, nothing to do.</span></div>`;
+    actions = `<button class="btn primary block" data-act="close">Close</button>`;
+  } else if (a) {
     status = `<div class="status bad">${ICON.bad}<span>Already checked in at ${esc(a.t)}${a.by ? ' by ' + esc(a.by) : ''} (${a.pax} pax)</span></div>`;
     actions = `<button class="btn primary block" data-act="close">Close</button>
                <button class="btn ghost block" data-act="undo">Undo that check-in</button>`;
@@ -519,7 +533,7 @@ function showGuest(code, fromScan){
       ${sidePill(g.side)}
       ${partyBlock(g)}
       <div class="facts">
-        <div class="fact"><span>Table</span><b class="${g.table ? '' : 'small'}">${g.table ? esc(g.table) : 'Not assigned'}</b></div>
+        <div class="fact"><span>Table${movesTable(g) ? ' · ' + SL[session] : ''}</span><b class="${tableFor(g, session) ? '' : 'small'}">${tableFor(g, session) ? esc(tableFor(g, session)) : 'Not assigned'}</b>${movesTable(g) ? `<span>${SL[otherS(session)]}: Table ${esc(tableFor(g, otherS(session)) || '–')}</span>` : ''}</div>
         <div class="fact"><span>${a ? 'Pax arrived' : 'Arriving now'}</span>${a ? `<b>${a.pax}</b>` :
           `<div class="stepper"><button data-act="minus" aria-label="One fewer">−</button><output id="paxOut">${paxNow}</output><button data-act="plus" aria-label="One more">+</button></div>`}
           <span>${g.pax} invited</span></div>
@@ -596,7 +610,7 @@ function success(g){
       <p class="gname" style="margin-bottom:6px">${esc(g.name)}</p>
       ${sidePill(g.side)}
       <p class="note" style="margin-top:18px">Please let them know their table</p>
-      <div class="tableHuge">${g.table ? 'Table ' + esc(g.table) : 'No table set'}</div>
+      <div class="tableHuge">${tableFor(g, session) ? 'Table ' + esc(tableFor(g, session)) : 'No table set'}</div>${movesTable(g) ? `<p class="note">${SL[otherS(session)]}: Table ${esc(tableFor(g, otherS(session)) || '–')}</p>` : ''}
       <p class="note">${a ? a.pax : g.pax} pax checked in</p>
       <span class="tags">Give ${a ? a.pax : g.pax} wrist tag${(a ? a.pax : g.pax) === 1 ? '' : 's'}</span>
     </div>
@@ -644,7 +658,7 @@ async function doWalkin(btn){
 // ---------- Recent ----------
 function addRecent(g){
   const a = g[arrKey(session)];
-  recent.unshift({ code:g.code, name:g.name, session, t: a ? a.t : '', pax: a ? a.pax : g.pax, table:g.table });
+  recent.unshift({ code:g.code, name:g.name, session, t: a ? a.t : '', pax: a ? a.pax : g.pax, table:tableFor(g, session) });
   recent = recent.slice(0, 10); store.set('recent', recent); renderRecent();
 }
 function renderRecent(){
@@ -681,7 +695,7 @@ $('tabDash').addEventListener('click', () => setView('dash'));
 window.addEventListener('hashchange', () => { if (pin) setView(location.hash === '#dashboard' ? 'dash' : 'scan'); });
 
 function rowsFor(s){
-  return guests.filter(g => invitedFor(g, s) || g[arrKey(s)]).map(g => ({ g, a: g[arrKey(s)], walk: isWalk(g),
+  return guests.filter(g => invitedFor(g, s) || g[arrKey(s)]).map(g => ({ g, a: arrIn(g, s), walk: isWalk(g),
     elsewhere: !invitedFor(g, s) && !isWalk(g), other: g[arrKey(otherS(s))] }));
 }
 
@@ -727,7 +741,7 @@ function renderDash(){
   // tables
   const T = {};
   rows.forEach(r => {
-    const k = String(r.g.table || '').trim() || '—';
+    const k = String(tableFor(r.g, s)).trim() || '—';
     const t = T[k] || (T[k] = { e:0, a:0 });
     if (!r.walk && !r.elsewhere) t.e += r.g.pax;
     if (r.a) t.a += r.a.pax;
@@ -743,10 +757,10 @@ function renderDash(){
   let list = rows.filter(r =>
     (!q || r.g.name.toLowerCase().includes(q) || (r.g.code || '').toLowerCase().includes(q) || memberHit(r.g, q)) &&
     (dF.side === 'all' || r.g.side === dF.side) &&
-    (!dF.table || (String(r.g.table || '').trim() || '—') === dF.table) &&
+    (!dF.table || (String(tableFor(r.g, s)).trim() || '—') === dF.table) &&
     (dF.status === 'all' || (dF.status === 'in' && r.a) || (dF.status === 'no' && !r.a) || (dF.status === 'wk' && r.walk)));
   const by = { name: (x, y) => x.g.name.localeCompare(y.g.name),
-    table: (x, y) => tableKey(x.g.table) - tableKey(y.g.table) || x.g.name.localeCompare(y.g.name),
+    table: (x, y) => tableKey(tableFor(x.g, s)) - tableKey(tableFor(y.g, s)) || x.g.name.localeCompare(y.g.name),
     time: (x, y) => (mins(y.a && y.a.t) ?? -1) - (mins(x.a && x.a.t) ?? -1) || x.g.name.localeCompare(y.g.name),
     side: (x, y) => (x.g.side || 'z').localeCompare(y.g.side || 'z') || x.g.name.localeCompare(y.g.name) };
   list.sort(by[dF.sort] || by.name);
@@ -756,13 +770,13 @@ function renderDash(){
   $('dList').innerHTML = `<thead><tr><th>Guest</th><th>Side</th><th>Table</th><th class="num">Pax</th><th>Status</th><th>Checked in by</th></tr></thead><tbody>` +
     (list.length ? list.map(r => {
       const g = r.g, a = r.a;
-      let st = a ? `<span class="st in">✓ ${esc(a.t)}</span>` : `<span class="st no">Not yet</span>`;
+      let st = a ? `<span class="st in">✓ ${a.carried ? 'From Session 1 · ' : ''}${esc(a.t)}</span>` : `<span class="st no">Not yet</span>`;
       if (r.walk) st += ` <span class="st wk">Walk-in</span>`;
       else if (r.elsewhere) st += ` <span class="st wk">Invited ${SL[g.session] || ''}</span>`;
-      const extra = [g.notes && !r.walk ? g.notes : '', g.session === 'Both' ? 'Both sessions' + (r.other ? ` · ${SL[otherS(s)]} ✓ ${r.other.t}` : '') : ''].filter(Boolean).join(' · ');
+      const extra = [g.notes && !r.walk ? g.notes : '', g.session === 'Both' ? 'Both sessions' + (r.other && !(a && a.carried) ? ` · ${SL[otherS(s)]} ✓ ${r.other.t}` : '') : ''].filter(Boolean).join(' · ');
       return `<tr data-code="${esc(g.code)}"><td data-l="Guest"><span class="gn">${esc(g.name)}</span>${g.members ? `<span class="gs" style="color:var(--ink)">${esc(memberList(g).join(', '))}</span>` : ''}<span class="gs">${esc(g.code)}${extra ? ' · ' + esc(extra) : ''}</span></td>
         <td data-l="Side">${g.side === 'Bride' || g.side === 'Groom' ? `<span class="pill ${g.side}">${g.side}</span>` : '<span class="pill none">Not set</span>'}</td>
-        <td data-l="Table">${esc(g.table || '—')}</td>
+        <td data-l="Table">${esc(tableFor(g, s) || '—')}${movesTable(g) ? `<span class="gs">${SL[otherS(s)]}: ${esc(tableFor(g, otherS(s)) || '–')}</span>` : ''}</td>
         <td data-l="Pax" class="num">${a ? a.pax : '–'} / ${g.pax}</td>
         <td data-l="Status">${st}</td>
         <td data-l="By">${a ? esc(a.by || '') : ''}</td></tr>`;
